@@ -32,7 +32,7 @@ Pin toolchains and dependencies in manifests and lockfiles; read actual versions
 ## Layout principles
 
 1. **Package by feature, depend by layer.** Top-level folders name product capabilities (orders, billing, identity), not technical buckets. Inside a feature, dependencies point inward: transport, then use case, then domain. Storage and adapters depend on the domain, never the reverse.
-2. **Every feature is a deep module.** A small public surface (module root or index) hides handlers, SQL, and mappers. Callers cannot import internals; enforce with visibility or a boundary lint.
+2. **Keep the public surface small.** Callers use a module's public interface, which can be a single function (A10). Keep implementation details private using the language's visibility controls where available. Add a boundary check when imports of internals are a recurring risk.
 3. **One composition root.** The single place that wires config, pools, clients, and routes. No globals or singletons reachable from domain code.
 4. **Name by domain vocabulary.** No `utils`, `helpers`, `common`, `manager`, or generic `service` drawers. A shared file earns its name through one responsibility and at least two real consumers.
 5. **Co-locate what changes together.** A feature's migration, query, handler, schema, and test sit together or are indexed together. Cross-cutting infrastructure (auth, tenancy, errors, telemetry, db) lives once, in shared infra.
