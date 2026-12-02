@@ -31,7 +31,7 @@ printf '# el probe: %s\n' "$(basename "$(pwd)")"
 # git state
 if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   br=$(git symbolic-ref --short -q HEAD 2>/dev/null || git rev-parse --short HEAD 2>/dev/null)
-  n=$(git status --porcelain 2>/dev/null | wc -l | tr -d ' ')
+  n=$(git --no-optional-locks status --porcelain 2>/dev/null | wc -l | tr -d ' ')
   printf 'git: %s, %s changed path(s)\n' "$br" "$n"
 fi
 

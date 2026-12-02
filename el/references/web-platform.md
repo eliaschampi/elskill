@@ -25,7 +25,7 @@ Three tiers in a cascade layer: primitives (OKLCH ramps from one hue), semantic 
     --ink-2:   color-mix(in oklch, var(--ink) 62%, var(--bg));
     --line:    color-mix(in oklch, var(--ink) 14%, var(--bg));
     --accent:  light-dark(oklch(0.55 0.2 var(--hue)),    oklch(0.72 0.17 var(--hue)));
-    --on-accent: oklch(0.99 0 0);                /* fallback */
+    --on-accent: light-dark(white, black); /* fallback */
     --step-0: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
     --ease-out: cubic-bezier(0.16, 1, 0.3, 1);   /* exponential ease-out */
     --dur: 180ms;

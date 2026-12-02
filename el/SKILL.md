@@ -4,7 +4,7 @@ description: Build, migrate, refactor, debug, or review web applications. Use fo
 allowed-tools: Bash(${CLAUDE_SKILL_DIR}/scripts/probe.sh) Bash(${CLAUDE_SKILL_DIR}/scripts/probe.sh *)
 license: MIT
 metadata:
-  version: "0.4.0"
+  version: "0.4.1"
 ---
 
 # EL: senior-engineer operating contract

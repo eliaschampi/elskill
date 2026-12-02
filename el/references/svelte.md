@@ -44,7 +44,7 @@ Check the `@sveltejs/kit` major first; on 2.x keep the 2.x APIs. The points belo
 - `svelte.config.js` is no longer read: pass project config to the `sveltekit({...})` plugin in `vite.config.js` (`kit.*` options become top level, beside `compilerOptions`).
 - `$lib` is gone: declare `#lib` and `#lib/*` in `package.json` `imports` and import with explicit extensions (`#lib/foo.js`). Param matchers live in one `src/params.ts` built with `defineParams`.
 - `$app/stores` is removed: use `$app/state` and read `page` without `$`. `$app/environment` is now `$app/env`; `$env/*` is deprecated for `$app/env/private` and `$app/env/public`; `base`, `assets`, and `resolveRoute` left `$app/paths` for `resolve(...)` and `asset(...)`, whose paths have no leading slash.
-- Navigation: `refreshAll` replaces `invalidateAll`; `pushState` and `replaceState` give way to `goto(url, { shallow: true, state })`; `goto` rejects for URLs that match no route; a link to the current URL runs `refreshAll()`; `page.url` is read-only; `data-sveltekit-*` uses `false`, not `'off'`.
+- Navigation: `pushState` becomes `goto(url, { shallow: true, state })`; for `replaceState`, add `replace: true`. Unmatched routes reject. `refreshAll` replaces `invalidateAll` and runs on same-URL links; `page.url` is read-only; `data-sveltekit-*` uses `false`, not `'off'`.
 - Enhanced forms (`use:enhance`) see the status passed to `fail` instead of 200, and navigate when `action` targets another page. Remote-function forms need `{...form.fields.x.as('text')}`, not a hand-written `name`.
 
 ## Loading and navigation
