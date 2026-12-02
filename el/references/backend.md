@@ -18,8 +18,9 @@ Server correctness. Project contracts decide names, versions, conventions, and a
 | --- | --- |
 | Tenant- or user-scoped request | B5, B18-B22 |
 | Read endpoint or query | B23-B27, B40-B42 |
+| Expose an existing operation through another entry point | B19, B26 |
 | Write | B4, B6-B8, B11-B17, plus the read rules |
-| Schema, constraint, migration | B1-B10 (and postgres.md) |
+| Schema, constraint, data migration | B1-B10, plus postgres.md for PostgreSQL |
 | Worker, queue, external call | B13, B28-B32, B44 |
 | Authentication, sessions, secrets, public surface | B33-B39 (and security.md) |
 | Caching or optimization | B40-B44 |
@@ -63,6 +64,7 @@ Name its **invariant, atomic boundary, competing writers, retry semantics, and o
 - **B24. Stable, safe errors.** One documented shape; a typed internal catalog with exhaustive HTTP/presentation mappings; field locations where relevant; a support correlation id. Independently versioned clients need a safe unknown-code fallback. Product requirements set message language; internal causes go to redacted diagnostics.
 - **B25. Structural error mapping.** Inspect SQLSTATE and known constraint names, never message text. Unknown failures stay internal; never expose schema or query details.
 - **B26. One wire contract.** Generate consumers or verify compatibility mechanically. Check nullability, enum evolution, limits, pagination, public projections. Change definitions, generated consumers, and docs together.
+  - When a second entry point exposes the same action, adapt its input to the existing operation and policy. Reuse its input and result types where the contracts coincide. Check equivalent outcomes and effects through both entry points, including a denied call when access is restricted. Programmatic callers can complete the action without a UI.
 - **B27. Lossless representation.** Instants with offsets, local dates as dates, exact amounts losslessly, external identifiers as strings. Generated types alone do not prove runtime serialization matches.
 
 ## External effects and workers

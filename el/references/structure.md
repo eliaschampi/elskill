@@ -39,7 +39,7 @@ Pin toolchains and dependencies in manifests and lockfiles; read actual versions
 6. **Verify shared contracts.** When a wire format crosses a language, repository, or deployment boundary, maintain its schema or check compatibility at that boundary. Edit generated artifacts through their source.
 7. **Tests mirror behavior.** Unit tests for pure domain; integration tests at the HTTP and database boundary on the real engine; a few end-to-end journeys for the primary flows.
 8. **Make the entry point discoverable.** Extend the existing project guide; a new project gets one that lists commands, boundaries, and the owner map. Each hard rule names the check that enforces it. Link deeper detail at its owner.
-9. **One operation, many surfaces.** When a product has several surfaces (UI, API, CLI, jobs, agent tools such as MCP), each user-visible action is one typed operation with input and output schemas that every surface calls. A programmatic call never needs an interactive step; a parity test covers each surface. Add a surface only for a present consumer (A11).
+9. **Add entry points for present consumers.** When a UI, API, CLI, job or agent tool exposes an existing action, follow [B26 for shared operations and parity checks](backend.md#authorization-and-contracts).
 
 ## Growth ladder
 

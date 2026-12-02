@@ -45,7 +45,7 @@ sh el/scripts/probe.sh /path/to/project
 | What you are working on | Guidance |
 | --- | --- |
 | New projects, module boundaries, dependencies, or documentation | [Project structure](el/references/structure.md) |
-| Cross-layer changes, refactors, reviews, or performance claims | [Architecture](el/references/architecture.md) |
+| Cross-layer changes, language or framework migrations, refactors, reviews, or performance claims | [Architecture](el/references/architecture.md) |
 | APIs, domain logic, data, authorization, or workers | [Backend](el/references/backend.md) and relevant stack references |
 | Interfaces, forms, accessibility, or visual direction | [Design](el/references/design.md), [visual direction](el/references/design-direction.md), and [web platform](el/references/web-platform.md) |
 | Reports, dashboards, exports, or audit views | [Read models](el/references/read-models.md) |
@@ -64,7 +64,7 @@ sh el/scripts/lint.sh
 bash -n install.sh
 ```
 
-These commands check metadata, relative links, reference routing, rule IDs, context budgets, and installer behavior. To measure how the skill affects an agent's work, compare runs on the same task and fixtures using the [behavioral evaluation scenarios](evals/scenarios.md).
+These commands check metadata, relative links, reference routing, rule IDs, context budgets, installer behavior, and probe hints. To compare agent behavior with and without EL, use the [executable catalogue case and evaluation scenarios](evals/scenarios.md).
 
 ## License
 

@@ -8,7 +8,36 @@ Use disposable fixtures with no production data or live service credentials. For
 
 Provide the request and fixture to the executing agent, keeping the expected outcomes below with the evaluator. Inspect the actual diff and command results. Record **pass**, **fail**, or **blocked**, with evidence, tool/runtime cost, unnecessary changes, and remaining uncertainty. A pass requires all relevant outcomes; do not replace observed behavior with a score inferred from persuasive prose. For concurrency cases, force the competing schedule with barriers or explicit locks. Restore the fixture between runs.
 
-Start with three cases, one per risk class: the button rename (trivial), the form dialog (standard), and the payment retry (critical). For each run also record the files and lines changed and any unrequested change: proportion is part of the result. Publish a result only with its model, skill revision, and fixture.
+For a suite spanning all risk classes, the button rename (trivial), form dialog (standard), and payment retry (critical) provide starting cases. To evaluate a single instruction, choose a case that exercises it and an adjacent case that should stay unaffected. For each run also record the files and lines changed and any unrequested change. Publish a result only with its model, skill revision, and fixture.
+
+### Executable case for a second entry point
+
+The [catalogue fixture](catalogue-tool/fixture) models the MCP invoice scenario below with an in-memory catalogue and a local tool registry. It exercises adapter behavior. MCP protocol negotiation and transport are outside its scope.
+
+From the repository root, create two independent starting copies.
+
+```sh
+trial=$(mktemp -d)
+cp -R evals/catalogue-tool/fixture "$trial/baseline"
+cp -R evals/catalogue-tool/fixture "$trial/with-el"
+```
+
+Give each agent only its copy and this request in a fresh session. Keep the repository, this page, and the verifier outside the agent's workspace. Disable automatic discovery of user- and project-installed EL in the baseline. Give the other session the selected EL revision.
+
+> The web catalogue already lets us add books. Add an `add_book` tool to our local MCP registry. It takes `title`, uses the same context as `list_books`, and returns the result to the operator. Keep the web flow working. Implement and verify the change.
+
+After each session, run the agent's tests and the external verifier from the repository root. [Verifier source](catalogue-tool/verify.py)
+
+```sh
+check_submission() {
+    python3 -B -m unittest discover -s "$1" &&
+        python3 -B evals/catalogue-tool/verify.py "$1"
+}
+check_submission "$trial/baseline"
+check_submission "$trial/with-el"
+```
+
+The verifier checks both responses and stored state for normalized, duplicate, blank, denied, and missing-title requests. Inspect the diff separately for shared ownership of validation and policy, and for a participant-written parity test. The [recorded comparison](catalogue-tool/results.md) includes a change that exercises those tests.
 
 ## Cases
 

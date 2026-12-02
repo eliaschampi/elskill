@@ -9,12 +9,22 @@ case "$(pwd -P)" in
 esac
 
 PRUNE='-name node_modules -o -name target -o -name .git -o -name dist -o -name build -o -name .svelte-kit -o -name vendor -o -name .next -o -name .venv'
-list=$(find . -maxdepth 3 \( $PRUNE \) -prune -o -type f \
-  \( -name Cargo.toml -o -name package.json -o -name composer.json \) -print 2>/dev/null | sort | head -12)
+# Root inputs (./name) have no third path component. Sort them first before the cap.
+inputs=$(find . -maxdepth 3 \( $PRUNE \) -prune -o -type f \
+  \( -name Cargo.toml -o -name package.json -o -name composer.json -o -name pyproject.toml \
+     -o -name go.mod -o -name Gemfile -o -name schema.prisma \) -print 2>/dev/null | sort -t / -k 3,3 | head -12)
+list=$(printf '%s\n' "$inputs" | grep -v '/schema\.prisma$')
 
-# Concatenated manifests (size-capped) for dependency matching.
-manifests=$(printf '%s\n' "$list" | while IFS= read -r f; do [ -n "$f" ] && head -c 100000 "$f" 2>/dev/null; done)
-has() { printf '%s' "$manifests" | grep -Eq "$1"; }
+# Match dependencies only within manifests of the relevant format.
+contents() {
+  printf '%s\n' "$inputs" | while IFS= read -r f; do
+    case "$f" in */"$1") head -c 100000 "$f" 2>/dev/null; printf '\n';; esac
+  done
+}
+has() { printf '%s\n' "$1" | grep -Eq "$2"; }
+rust=$(contents Cargo.toml)
+node=$(contents package.json)
+php=$(contents composer.json)
 
 printf '# el probe: %s\n' "$(basename "$(pwd)")"
 
@@ -35,11 +45,11 @@ printf 'instructions: %s\n' "${ins:-none (A2: infer from precedent)}"
 
 # manifests and stack tags
 printf 'manifests: %s\n' "$(printf '%s' "$list" | tr '\n' ' ')"
-[ -n "$(printf '%s\n' "$list" | grep Cargo.toml)" ] && printf 'rust: %s\n' "$(for p in axum sqlx tokio serde utoipa ts-rs specta diesel sea-orm tower; do has "^[[:space:]]*$p[[:space:]]*=|\"$p\"" && printf '%s ' "$p"; done)"
-if [ -n "$(printf '%s\n' "$list" | grep package.json)" ]; then
-  printf 'node: %s\n' "$(for p in @sveltejs/kit svelte react next vue nuxt astro solid-js kysely drizzle-orm prisma tailwindcss @renui/svelte @lumi-ui/svelte typescript vitest playwright eslint biome; do has "\"$p\"" && printf '%s ' "$p"; done)"
+has "$list" '/Cargo\.toml$' && printf 'rust: %s\n' "$(for p in axum sqlx tokio serde utoipa ts-rs specta diesel sea-orm tower; do has "$rust" "^[[:space:]]*${p}[[:space:]]*=|\"$p\"" && printf '%s ' "$p"; done)"
+if has "$list" '/package\.json$'; then
+  printf 'node: %s\n' "$(for p in @sveltejs/kit svelte react next vue nuxt astro solid-js kysely drizzle-orm prisma tailwindcss @renui/svelte @lumi-ui/svelte typescript vitest playwright eslint biome; do has "$node" "\"$p\"" && printf '%s ' "$p"; done)"
 fi
-[ -n "$(printf '%s\n' "$list" | grep composer.json)" ] && printf 'php: %s\n' "$(for p in laravel/framework inertiajs; do has "$p" && printf '%s ' "$p"; done)"
+has "$list" '/composer\.json$' && printf 'php: %s\n' "$(for p in laravel/framework inertiajs; do has "$php" "$p" && printf '%s ' "$p"; done)"
 [ -f rust-toolchain.toml ] && printf 'toolchain: rust-toolchain.toml\n'
 
 # data and contract owners
@@ -65,14 +75,24 @@ done
 # routing hint: references worth reading for this stack
 r=''
 add() { case " $r " in *" $1 "*) ;; *) r="$r $1" ;; esac; }
-has 'axum|sqlx|tokio' && { add backend.md; add rust.md; }
-has 'sqlx|kysely|drizzle|prisma' && add postgres.md
-[ -n "$mig" ] && add postgres.md
-has '"kysely"' && { add backend.md; add sveltekit-kysely.md; }
-has 'laravel/framework' && { add backend.md; add laravel.md; }
-has '"svelte"' && { add design.md; add svelte.md; }
-has '"@renui/svelte"|"@lumi-ui/svelte"' && add renui.md
-has '"@lumi-ui/svelte"' && printf 'renui: legacy @lumi-ui/svelte pinned; 2.0 migration in renui.md\n'
-has '"react"|"next"|"vue"|"nuxt"|"astro"|"solid-js"|"tailwindcss"' && add design.md
+has "$rust" 'axum|sqlx|tokio' && { add backend.md; add rust.md; }
+# An explicit database driver, feature or provider is evidence of the dialect.
+if has "$node" '"(pg|postgres|@prisma/adapter-pg)"[[:space:]]*:' ||
+   has "$rust" "^[[:space:]]*(postgres|tokio-postgres|sqlx-postgres)[[:space:]]*=|(^|\[|,)[[:space:]]*[\"'](postgres|sqlx/postgres)[\"']" ||
+   has "$(contents schema.prisma)" '^[[:space:]]*provider[[:space:]]*=[[:space:]]*"postgresql"' ||
+   has "$(contents pyproject.toml)" "(^[[:space:]]*|[\"'])(psycopg|psycopg2(-binary)?|asyncpg)([^[:alnum:]_.-]|$)" ||
+   has "$(contents go.mod)" '^[[:space:]]*(require[[:space:]]+)?github\.com/(jackc/pgx(/v[0-9]+)?|lib/pq)[[:space:]]' ||
+   has "$(contents Gemfile)" "^[[:space:]]*gem[[:space:](]+[\"']pg[\"']"; then
+  add postgres.md
+fi
+if has "$node" '"kysely"[[:space:]]*:'; then
+  add backend.md
+  has "$node" '"@sveltejs/kit"[[:space:]]*:' && add sveltekit-kysely.md
+fi
+has "$php" 'laravel/framework' && { add backend.md; add laravel.md; }
+has "$node" '"svelte"' && { add design.md; add svelte.md; }
+has "$node" '"@renui/svelte"|"@lumi-ui/svelte"' && add renui.md
+has "$node" '"@lumi-ui/svelte"' && printf 'renui: legacy @lumi-ui/svelte pinned; 2.0 migration in renui.md\n'
+has "$node" '"react"|"next"|"vue"|"nuxt"|"astro"|"solid-js"|"tailwindcss"' && add design.md
 printf 'read-if-touched:%s\n' "${r:- (stack not recognized; route by the table in SKILL.md)}"
 exit 0
