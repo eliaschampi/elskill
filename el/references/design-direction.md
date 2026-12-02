@@ -74,7 +74,7 @@ Check the built render, batched in one look; never announce the checklist.
 
 Keep one only when the brief earns it.
 
-- **Scaffolds:** same-size icon-heading-text cards as the page structure; nested cards; a rounded icon tile above a heading; the hero-metric template (big number, small label, stats, accent); an eyebrow or kicker above a heading (no brief earns it back); numbered sections unless the sequence is information; centered hero over three cards; a modal where no interruption is needed.
+- **Scaffolds:** same-size icon-heading-text cards as the page structure; nested cards; a rounded icon tile above a heading; the hero-metric template (big number, small label, stats, accent); an eyebrow or kicker above a heading; numbered sections unless the sequence is information; centered hero over three cards; a modal where no interruption is needed.
 - **Surface:** gradient text; purple or violet gradients, cyan on dark; cream or beige as the reflex "tasteful" ground; glass and blur as decoration; colored glow shadows, radial halos and spotlights; a colored `border-left` or `border-right` above 1px on cards and alerts; hairline border plus wide shadow on a whole row of cards; hard offset shadows outside a world that chose neobrutalism; decorative grid-line or stripe backgrounds (grids belong to canvases and maps); sparklines and progress rings as filler; geometric masks faking organic contours.
 - **Type and icons:** italic serif hero; a long headline at display size; monospace as a costume for "technical"; emoji or Unicode glyphs as icons (one drawn set, one stroke); uppercase micro-labels above everything.
 - **Motion:** fade-and-rise on every section; hover lift on every card; auto-scrolling marquees; pulsing dots; bounce or elastic easing by reflex.

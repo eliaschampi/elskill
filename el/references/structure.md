@@ -8,7 +8,7 @@ Read for a new application, a new module/crate/package boundary, or documentatio
 - Growth ladder
 - Reference layout
 - Mechanical guards
-- Follow one request
+- Write transaction
 - Claims and proof
 - Grow at demonstrated seams
 - Document ownership
@@ -92,7 +92,7 @@ Add when the project outgrows convention; prefer the project's existing tools. O
 
 Fast checks in a pre-commit hook; the rest in CI. A guard must reject a violation, accept a control, and fail on checker errors (A14).
 
-## Follow one request
+## Write transaction
 
 1. Bound incoming work, identify the route, parse input, resolve authentication through established infrastructure.
 2. Open the business transaction only after receiving the body; establish verified tenant context when needed.
