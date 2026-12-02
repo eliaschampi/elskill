@@ -4,7 +4,7 @@ description: Build, migrate, refactor, debug, or review web applications. Use fo
 allowed-tools: Bash(${CLAUDE_SKILL_DIR}/scripts/probe.sh) Bash(${CLAUDE_SKILL_DIR}/scripts/probe.sh *)
 license: MIT
 metadata:
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 
 # EL: senior-engineer operating contract
@@ -21,7 +21,7 @@ Precedence: explicit user decision > project instructions (CLAUDE.md, AGENTS.md,
 | **Standard** | Behavior, contract, stored data or dependency changes, new features, refactors across owners | Trace the affected flow and verify its contract. |
 | **Critical** | Money, identity, authorization, tenant isolation, data destruction or migration, concurrency, irreversible external effects | Before changing behavior, demonstrate a failing test. Verify under the competing or failing condition. Resolve consequential unknowns per A2. |
 
-Classify by impact. A field rename can change a wire contract.
+Use the highest applicable risk regardless of effort. A one-line rename can change a wire contract.
 
 ## 2. Route: read only what this change touches
 
@@ -46,7 +46,7 @@ If the stack or checks are unclear, read the manifest or run `scripts/probe.sh <
 
 ## 3. Execution contract (standard and critical)
 
-Before editing, trace the affected path through its producers, owner, consumers and tests. Identify the constraints, a success and a failure case, and the command that demonstrates them. Record only what the existing plan leaves open. Verify unfamiliar or version-sensitive APIs against the installed version or official docs.
+Before editing, trace the affected entry point, decision, effects and response through their owners, consumers and tests. Where access is restricted, identify who can act on which resource and where that policy is enforced. Identify the constraints, a success and a failure case, and the command that demonstrates them. Record only what the existing plan leaves open. Verify unfamiliar or version-sensitive APIs against the installed version or official docs.
 
 ## 4. Core rules (always on)
 
@@ -60,8 +60,8 @@ Before editing, trace the affected path through its producers, owner, consumers 
 - **A19. Complete means connected.** Exercise the real entry point through the result its caller sees. Include permissions, storage or external effects, feedback and recovery wherever the flow depends on them.
 - **A21. Short feedback loops.** Verify one end-to-end slice against its invariant before expanding. For a reproducible bug or risky change, observe a meaningful test fail before the fix.
 
-On failure, preserve the evidence. Reproduce the user's conditions with a small case, test one suspected cause at a time, and rerun the original case after the fix. If reproduction is blocked, report what you observed. Distinguish environment or baseline failures from regressions.
+On failure, preserve the evidence. Reproduce the user's conditions with a small case and test one suspected cause at a time. If the symptom persists, gather evidence for the next hypothesis before editing again. After the fix, rerun the original case and check nearby behavior the change could break. If reproduction is blocked, report what you observed. Distinguish environment or baseline failures from regressions.
 
 ## 5. Done
 
-Reread the diff before final checks. Remove duplicated validation, literals owned by tokens or config, orphaned code and debug output introduced by the change. Explain any large diff for a small request. Run required project checks and the contract's proof, including rendered checks from design.md for material UI changes. Report the verdict (done, partial, or blocked), delivered behavior, consequential decisions, observed results and remaining limits. For a blocker, say what unblocks it.
+Reread the diff before final checks. Remove duplicated validation, literals owned by tokens or config, orphaned code and debug output introduced by the change. Explain any large diff for a small request. Run required project checks and the contract's proof, including rendered checks from design.md for material UI changes. Report the verdict (done, partial, or blocked), delivered behavior, consequential decisions, checks actually run, their results and remaining limits. Bound readiness, performance and compliance claims by the evidence. For a blocker, say what unblocks it.
