@@ -1,11 +1,11 @@
-# Design rules (D1-D49)
+# Design rules (D1-D50)
 
 Interaction, presentation, accessibility. Preserve the existing design system. For a new or redesigned look read design-direction.md as well; Svelte work also reads svelte.md; RenUI products read renui.md.
 
 ## Contents
 - Which rules apply
 - Establish direction
-- Foundation (D1-D8)
+- Foundation (D1-D8, D50)
 - Task and structure (D9-D18)
 - Forms and async work (D19-D30)
 - Visual craft (D31-D38)
@@ -22,6 +22,7 @@ Interaction, presentation, accessibility. Preserve the existing design system. F
 | Report, dashboard, chart, activity view | D6, D10, D13-D15, read-models.md |
 | Form, dialog, mutation | D1-D8, D19-D29, D39-D42 |
 | Dependency, heavy asset, slow screen | D47-D49 |
+| Showing user, model, or third-party content | D50, security.md |
 | New visual language or redesign | Establish direction, D31-D38, design-direction.md |
 
 Before writing JavaScript or adding a dependency for an overlay, positioning, transition, validation, or scroll effect, check whether the platform already provides it within the project's browser support: the `modern-web-guidance` skill when installed, otherwise MDN and Baseline (web-platform.md lists current candidates by tier).
@@ -36,7 +37,7 @@ For a genuinely new visual system write a compact brief (purpose, content hierar
 
 ## Foundation
 
-- **D1. Follow the framework's state model.** In Svelte 5 rune-mode components: typed `$state` for mutable input, `$derived` for computed values, `$effect` for external sync with cleanup. Never migrate the framework as a side effect.
+- **D1. Follow the framework's state model.** Use its primitives for mutable input, derived values, and external sync with cleanup (Svelte runes: svelte.md). Never migrate the framework as a side effect.
 - **D2. Extend the design system.** Prefer its public components, utilities, semantic tokens. RenUI in RenUI products; elsewhere preserve the adopted system. No competing kit for one screen.
 - **D3. Respect public styling boundaries.** Supported variants and theme inputs only; never target private component selectors. Compose from supported primitives or add a reusable capability at its owner.
 - **D4. Make color meaningful.** Pair status color with text or shape; use semantic foreground/background pairs. Brand color never redefines success, danger, or other feedback.
@@ -44,6 +45,7 @@ For a genuinely new visual system write a compact brief (purpose, content hierar
 - **D6. Respect the authority boundary.** The server enforces authorization and validates mutations. Client checks reuse native constraints or the server's own schema or function; they never restate a server rule. Render server-owned totals, balances, status, period bounds, and permissions from typed facts. Never infer them from formatted text. For a draft preview with all inputs available locally, reuse the same pure domain calculation. A preview that depends on private or changing server facts needs a server result; coalesce rapid edits and discard stale replies. Treat previews as provisional. Offline and client-only tools keep pure computation local.
 - **D7. Reuse state owners.** Contract types, transport, notifications, navigation, formatting, brand, and session each have an existing home. Locale, currency, and time zone come from product context.
 - **D8. Ship working affordances.** Every visible action performs its promised task. No decorative controls, fabricated metrics, invented testimonials, or empty future routes.
+- **D50. Render untrusted content as text.** User, model, and third-party content goes through the framework's escaping; a raw-HTML sink (`{@html}`, `v-html`, `dangerouslySetInnerHTML`, `{!! !!}`, `innerHTML`) takes only sanitized output, and a data-bound URL needs an allowed scheme (security.md).
 
 ## Task and structure
 

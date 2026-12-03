@@ -72,3 +72,10 @@ class ProbeTests(unittest.TestCase):
                 output = self.probe({"package.json": json.dumps(package)})
                 self.assertIn("backend.md", output)
                 self.assertEqual("sveltekit-kysely.md" in output, framework == "@sveltejs/kit")
+
+    def test_instruction_files_for_each_agent(self):
+        output = self.probe({"GEMINI.md": "# Rules\n", ".claude/rules/api.md": "# API\n", "package.json": "{}"})
+        line = next(line for line in output.splitlines() if line.startswith("instructions:"))
+        self.assertEqual(line.split()[1:], ["GEMINI.md", ".claude/rules"])
+        control = self.probe({"package.json": "{}"})
+        self.assertIn("instructions: none (A2: infer from precedent)", control.splitlines())

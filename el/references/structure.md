@@ -58,7 +58,7 @@ Modular monolith, Rust API plus SvelteKit web. Start as folders; promote to crat
 
 ```text
 repo/
-  CLAUDE.md               commands, boundaries, owner map (entry; links out)
+  AGENTS.md               commands, boundaries, owner map (entry; links out)
   docs/{adr/, spec.md}    decisions and product intent; only what exists
   apps/web/               SvelteKit: src/routes (thin), src/lib/{features/<f>, ui, api, i18n}
   crates/domain/          pure types, policy, exact arithmetic; no I/O
@@ -139,4 +139,4 @@ Reuse equivalent files; create only what the task needs. The goal is discoverabl
 
 Record shapes: **Decision** (context, choice, reason, rejected alternative, revisit condition). **Constraint** (invariant or metric, enforcement command, scope, stage, reason; exceptions carry scope, rationale, owner, expiry). **Task** (observable outcome, slices, status, open decisions; a backlog is not permission). **Evidence** (revision, command or artifact, result, limits; mark unavailable checks, drop stale success). **Handoff** (scope, changed paths, decisions, checks, next step).
 
-Link to the authoritative rule instead of restating it. Update contract, consumers, and docs together. Remove superseded instructions but keep valid constraints and their reasons. If several agent tools need entry files, point them at one owner by mechanisms they support; never keep divergent copies.
+Link to the authoritative rule instead of restating it. Update contract, consumers, and docs together. Remove superseded instructions but keep valid constraints and their reasons. If several agent tools need entry files, point them at one owner by mechanisms they support (such as an `@AGENTS.md` import in CLAUDE.md); never keep divergent copies.

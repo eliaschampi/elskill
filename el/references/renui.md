@@ -1,6 +1,6 @@
 # RenUI integration
 
-Only for a product using RenUI (`@renui/svelte`, 2.x). RenUI was published as Lumi UI (`@lumi-ui/svelte`) through 1.2.1; a product still importing that name needs the 2.0 migration below. Inside the RenUI library itself follow its `AGENTS.md` and keep components domain-neutral. This is a lookup and integration guide, not a frozen API: installed exports, types, and source outrank it. Checked against 2.0.1 (peer `svelte ^5.56.4`; browsers Chrome/Edge 125+, Firefox 128+, Safari 18+ because colors use CSS relative color syntax; LTR only).
+Only for a product using RenUI (`@renui/svelte`, 2.x). RenUI was published as Lumi UI (`@lumi-ui/svelte`) through 1.2.1; a product still importing that name needs the 2.0 migration below. Inside the RenUI library itself follow its `AGENTS.md` and keep components domain-neutral. This is a lookup and integration guide, not a frozen API: installed exports, types, and source outrank it. Checked against 2.2.0 (peer `svelte ^5.56.4`; browsers Chrome/Edge 125+, Firefox 128+, Safari 18+ because colors use CSS relative color syntax; LTR only).
 
 ## Inspect before composing
 
@@ -22,7 +22,7 @@ Entry points: `@renui/svelte` (components, types, locale, formatters, `portal`, 
 - One notification owner: a single `createToaster()` in client code, one `<Toaster>`, `show()` from handlers.
 - `setRenLocale({ locale, currency, timeZone, messages })` once at the root layout. Context-based, so SSR requests stay isolated. English is the default; `renEs` (and `renDriveEs` from `/drive`) add Spanish. Keep `messages` a stable object, or pass a function to follow reactive state. Explicit label props win. Prefer `formatNumber`, `formatDate`, `getInitials` over app copies.
 - Theme seeds live in one product theme file loaded after the styles: `--ren-brand-primary`, `--ren-brand-secondary`; status seeds `--ren-status-{success,warning,danger,info}`; optional `--ren-color-canvas` and `--ren-color-neutral` (calibrate light and dark). Never reassign derived `--ren-color-*` tokens.
-- Color scheme is optional: one `createColorScheme(options)` controller plus one `<ColorSchemeScript {...options} />`, sharing a single options object (`system | light | dark`; default storage key `ren-color-scheme`). With a strict CSP use `createColorSchemeBootScript` and a nonce.
+- Color scheme is optional: one `createColorScheme(options)` controller plus one `<ColorSchemeScript {...options} />`, sharing a single options object (`system | light | dark`; default storage key `ren-color-scheme`). With a strict CSP pass `nonce` to `<ColorSchemeScript>` (2.2+) or use `createColorSchemeBootScript`.
 - Icons: pass Lucide components via deep imports (`@lucide/svelte/icons/<name>`). String names render nothing until `registerIcons` (for example `renIcons`) runs in the layout that needs them.
 
 ## Choose a public primitive
@@ -35,6 +35,7 @@ Entry points: `@renui/svelte` (components, types, locale, formatters, `portal`, 
 | Visible exclusive choice | `SegmentedControl`; `Radio` when options need description |
 | Several independent toggles | `ToggleGroup`, `Checkbox`, `Switch` |
 | Long or remote choice list | `Select`, `RemoteSelect` |
+| Date, month, or time | `DatePicker` (`range`, `type="month"`), `Calendar`, `TimePicker` |
 | Column comparison, linear scanning | `Table`, `List`, `ListItem` |
 | Persistent feedback, transient confirmation | `Alert`, `Toaster` |
 | Focused interruption, anchored menu | `Dialog`, `Dropdown`, `Context` |
@@ -53,6 +54,10 @@ Lumen look: brand-tinted canvas, opaque surfaces, thin borders, soft elevation, 
 ## Migrating from Lumi UI 1.x
 
 Rename `@lumi-ui/svelte` to `@renui/svelte` (same subpaths), `--lumi-*` to `--ren-*`, `.lumi-*` to `.ren-*`, `lumi.*` layers to `ren.*`, `Lumi*`/`useLumiLocale` to `Ren*`/`useRenLocale`, and storage key `lumi-color-scheme` to `ren-color-scheme` (default-key preferences reset once). Props and entry points are unchanged. Removed glass, gradient, and blur tokens are listed with replacements in `docs/UPGRADE.md`. From a RenUI checkout run `node scripts/migrate-2.0.mjs <app-dir>` (dry run first, then `--write`). It exits non-zero until no `error:` or `manual:` line remains. Then run the app's `svelte-check`, build, tests, and a light and dark visual pass.
+
+## Upgrading within 2.x
+
+2.2 removed `DateRangeFilter` in favor of `<DatePicker range bind:start bind:end>` and changed locale keys; an app on a `^2` range receives it on its next update. Before taking 2.2, migrate those usages and any complete custom `RenMessages` per `docs/UPGRADE.md`.
 
 ## Traps to exercise
 

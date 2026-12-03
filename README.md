@@ -16,9 +16,9 @@ From the repository root, run the command for your setup.
 
 | Command | Destination |
 | --- | --- |
-| `./install.sh` | Claude Code in `~/.claude/skills` and Codex in `$CODEX_HOME/skills`, defaulting to `~/.codex/skills` |
-| `./install.sh --opencode --gemini` | The default destinations plus OpenCode in `${XDG_CONFIG_HOME:-~/.config}/opencode/skills` and Gemini CLI in `~/.gemini/skills`. Either flag can be used on its own. |
-| `./install.sh --target DIR` | Only the supplied skills directory. Use the path your agent reads. |
+| `./install.sh` | Claude Code in `~/.claude/skills` and Codex in `$CODEX_HOME/skills`, defaulting to `~/.codex/skills`. OpenCode also reads `~/.claude/skills`. |
+| `./install.sh --opencode --gemini` | The default destinations plus OpenCode in `${XDG_CONFIG_HOME:-~/.config}/opencode/skills` and Gemini CLI and Antigravity CLI in `~/.gemini/skills`. Either flag can be used on its own. |
+| `./install.sh --target DIR` | Only the supplied skills directory. Use the path your agent reads, such as the shared `~/.agents/skills` that Codex, OpenCode and Antigravity CLI also read. |
 
 The Bash installer creates an `el` symlink to this checkout, reuses an existing correct link, and preserves conflicting entries. Keep the checkout in place while the link is in use. You can also copy the `el` directory into your agent's skills directory. The skill works without Python or a separate skill pack.
 
@@ -44,13 +44,14 @@ sh el/scripts/probe.sh /path/to/project
 
 | What you are working on | Guidance |
 | --- | --- |
-| New projects, module boundaries, dependencies, or documentation | [Project structure](el/references/structure.md) |
-| Cross-layer changes, language or framework migrations, refactors, reviews, or performance claims | [Architecture](el/references/architecture.md) |
+| New projects, module boundaries, or documentation | [Project structure](el/references/structure.md) |
+| Cross-layer changes, language or framework migrations, refactors, new dependencies, reviews, or performance claims | [Architecture](el/references/architecture.md) |
 | APIs, domain logic, data, authorization, or workers | [Backend](el/references/backend.md) and relevant stack references |
+| Login, sessions, XSS, security headers, or stored secrets | [Security](el/references/security.md) |
 | Interfaces, forms, accessibility, or visual direction | [Design](el/references/design.md), [visual direction](el/references/design-direction.md), and [web platform](el/references/web-platform.md) |
 | Reports, dashboards, exports, or audit views | [Read models](el/references/read-models.md) |
 
-For review findings, cite the relevant rule and repository revision. The rule groups are architecture (`A1`–`A25`), backend (`B1`–`B47`), and design (`D1`–`D49`).
+For review findings, cite the relevant rule and repository revision. The rule groups are architecture (`A1`–`A25`), backend (`B1`–`B47`), and design (`D1`–`D50`).
 
 ## Verify the package
 

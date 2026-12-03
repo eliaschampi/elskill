@@ -49,7 +49,7 @@ chk() {
   done
   [ -z "$missing" ] && ok "rules ${p}1-${p}${max} each defined once" || bad "rule IDs wrong:$missing"
 }
-chk A 25; chk B 47; chk D 49
+chk A 25; chk B 47; chk D 50
 
 # SKILL.md loads on every use and each reference on its route, so growth is a stated decision.
 # Raise a budget only with a reason recorded in SOURCES.md (A17), never to make a new line fit.

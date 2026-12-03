@@ -37,7 +37,7 @@ fi
 
 # project instructions and decision records
 ins=''
-for f in CLAUDE.md AGENTS.md CONTRIBUTING.md docs/adr; do [ -e "$f" ] && ins="$ins$f "; done
+for f in CLAUDE.md AGENTS.md GEMINI.md .claude/rules CONTRIBUTING.md docs/adr; do [ -e "$f" ] && ins="$ins$f "; done
 # Any-case spec name (docs/SPEC.md), listed once even on case-insensitive filesystems.
 spec=$(find docs -maxdepth 1 -type f -iname spec.md 2>/dev/null | head -1)
 [ -n "$spec" ] && ins="$ins$spec "

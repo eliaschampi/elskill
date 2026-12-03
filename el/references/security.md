@@ -1,4 +1,4 @@
-# Authentication, sessions, secret storage
+# Authentication, sessions, browser output, secret storage
 
 For creating or changing these boundaries. Prefer maintained capabilities of the existing framework, identity provider, or project owner. These defaults guide new work; they do not authorize replacing established authentication during unrelated work. Verify current authoritative guidance and the installed implementation before choosing parameters.
 
@@ -23,6 +23,12 @@ For cookie-authenticated state changes use and test the framework's maintained d
 
 Origin or Fetch Metadata defenses need an explicit policy for missing headers, trusted origins, subdomains, and non-browser clients. `SameSite` and CORS are not substitutes for that policy. State changes never use safe methods. Test rejected cross-origin mutations and valid flows, including authentication callbacks. [OWASP CSRF](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html)
 
+## Browser output and headers
+
+Escape by output context through the framework's templating (element text, attribute, URL, script, style); never assemble markup by string concatenation. Content that must render as HTML (Markdown, rich text, model output) passes through a maintained allowlist sanitizer before it reaches the page. Bind a data-derived URL only with an allowed scheme; `javascript:` and `data:` URLs can execute. [OWASP XSS](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html)
+
+Set response headers at one owner (framework hook or edge): a Content Security Policy that allows scripts by nonce or hash rather than `'unsafe-inline'`, `frame-ancestors` (or `X-Frame-Options`) against framing, `X-Content-Type-Options: nosniff`, a `Referrer-Policy`, and HSTS once every covered host serves only HTTPS (`includeSubDomains` and preload are slow to undo). Prefer the framework's CSP support, such as SvelteKit's `csp` option, so its own inline scripts receive the nonce or hash. Retrofit a policy in report-only mode, fix the reported violations, then enforce it. Headers limit damage; they do not replace escaping. [OWASP headers](https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html)
+
 ## Retrievable credentials
 
 Minimize retained secrets. Prefer an established vault or managed secret service; when application-level encryption is needed use a maintained authenticated-encryption API, never custom cryptography. Follow its nonce rules, keep keys apart from ciphertext, restrict key access, and define versioning, rotation, and recovery. Encryption without integrity cannot detect substitution. [OWASP crypto storage](https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html)
@@ -31,4 +37,4 @@ When cross-tenant, cross-record, or cross-purpose substitution is a threat, bind
 
 ## Focused proof
 
-Verify the boundary that changed: invalid-password behavior and resource bounds; session expiry, rotation, revocation; cross-origin rejection; ciphertext integrity and context binding. Keep secrets out of fixtures and diagnostics; use isolated credentials. A successful login alone does not verify authentication security.
+Verify the boundary that changed: invalid-password behavior and resource bounds; session expiry, rotation, revocation; cross-origin rejection; script-bearing content rendering inert, and the app working under its enforced policy; ciphertext integrity and context binding. Keep secrets out of fixtures and diagnostics; use isolated credentials. A successful login alone does not verify authentication security.

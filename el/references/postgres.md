@@ -27,13 +27,20 @@ Put the rule and its concurrency rationale beside the schema owner. Map SQLSTATE
 
 ## Modern features (verify version)
 
-Available from PostgreSQL 18 (check `SHOW server_version` and the managed provider's support before relying on them; do not assume PG 19 features):
+Check `SHOW server_version` and the managed provider's support before relying on these; providers can lag a major release.
+
+PostgreSQL 18:
 
 - `uuidv7()`: time-ordered UUIDs, better index locality than random v4 for primary keys. Still opaque identity (B2).
 - `RETURNING OLD.*, NEW.*` on `INSERT`/`UPDATE`/`DELETE`/`MERGE`: audit rows and optimistic checks without a second read.
 - `WITHOUT OVERLAPS` / `PERIOD` temporal constraints: non-overlapping validity ranges in the database instead of application locks.
 - Virtual generated columns (now the default kind): derived values computed at read time (B7); stored when it must be indexed.
 - Skip scan on multicolumn B-tree indexes can reduce the need for an extra index when the leading column has few distinct values; confirm with `EXPLAIN`.
+
+PostgreSQL 19 (November 2026):
+
+- `INSERT ... ON CONFLICT (key) DO SELECT [FOR UPDATE] RETURNING`: insert or return the existing row in one atomic statement (get or create); the conflict target must be a unique index or a non-deferrable unique constraint.
+- `WAIT FOR LSN` on a standby: read-your-writes for a flow that writes to the primary and then reads from a replica.
 
 ## Tenant isolation
 
@@ -66,7 +73,7 @@ An idempotency record owns operation scope, key, normalized request identity, an
 2. Serialize attempts via the aggregate lock, a scoped reservation, or another proven mechanism.
 3. If a committed record exists, compare intent and replay its documented result; different intent conflicts.
 4. Otherwise apply the effect and store the result atomically.
-5. If uniqueness races, recover in a fresh transaction or savepoint before reading the winner (a failed transaction accepts no ordinary queries).
+5. If uniqueness races, read the winner without aborting (PostgreSQL 19 `ON CONFLICT ... DO SELECT`), or recover in a fresh transaction or savepoint first (a failed transaction accepts no ordinary queries).
 
 Define pending attempts, crash recovery, retention, and ambiguous-response behavior. Replays still need current access checks. Test retries after a lost response.
 

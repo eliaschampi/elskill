@@ -26,7 +26,7 @@ Three tiers in a cascade layer: primitives (OKLCH ramps from one hue), semantic 
     --line:    color-mix(in oklch, var(--ink) 14%, var(--bg));
     --accent:  light-dark(oklch(0.55 0.2 var(--hue)),    oklch(0.72 0.17 var(--hue)));
     --on-accent: light-dark(white, black); /* fallback */
-    --step-0: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+    --step-0: 1rem;                              /* fluid clamp() only for reading and marketing */
     --ease-out: cubic-bezier(0.16, 1, 0.3, 1);   /* exponential ease-out */
     --dur: 180ms;
   }
@@ -74,8 +74,10 @@ Exit faster than entry. Use exponential ease-out (`--ease-out` above) for confid
 
 - Reach past transform and opacity when the transition means something: shared-element and view transitions for continuity, bounded blur or backdrop for focus and depth, masks and `clip-path` for reveal. Keep those regions small and isolated.
 - Keep content visible in the default state so a failed script never hides the page. Do not casually animate `width`, `height`, `top`, `left`, or margins; use transforms, FLIP, or grid techniques. Apply `will-change` only during a known animation.
+- Hover moves a child, never the hovered element or its neighbors: a target that shifts under the pointer flickers at its edge. Delay optional hover reveals on entry only, so leaving stays immediate.
 - `prefers-reduced-motion`: fewer and gentler, not none. Drop spatial movement; keep the opacity, color, and state changes that carry meaning. Pause any non-essential loop when off-screen or hidden; never autoplay sound.
 - **Ambitious effects** (shaders, WebGL or WebGPU, spring physics, scroll-driven scenes): propose two or three options with their support and cost trade-offs and get a pick before building. Progressive enhancement with a fallback that still looks good (`@supports (animation-timeline: scroll())`; WebGPU only behind `navigator.gpu.requestAdapter()` with a WebGL2 or CSS fallback). Lazy-initialize near the viewport, pause off-screen, hold about 50-60fps on a mid-range device or simplify. Never use technical ambition to mask weak fundamentals, and never stack competing spectacle.
+- Judge motion from a recording or frame sequence, in normal and reduced-motion modes and for entrance and exit separately; one screenshot cannot show it.
 
 ## Performance
 
