@@ -47,7 +47,7 @@ printf 'instructions: %s\n' "${ins:-none (A2: infer from precedent)}"
 printf 'manifests: %s\n' "$(printf '%s' "$list" | tr '\n' ' ')"
 has "$list" '/Cargo\.toml$' && printf 'rust: %s\n' "$(for p in axum sqlx tokio serde utoipa ts-rs specta diesel sea-orm tower; do has "$rust" "^[[:space:]]*${p}[[:space:]]*=|\"$p\"" && printf '%s ' "$p"; done)"
 if has "$list" '/package\.json$'; then
-  printf 'node: %s\n' "$(for p in @sveltejs/kit svelte react next vue nuxt astro solid-js kysely drizzle-orm prisma tailwindcss @renui/svelte @lumi-ui/svelte typescript vitest playwright eslint biome; do has "$node" "\"$p\"" && printf '%s ' "$p"; done)"
+  printf 'node: %s\n' "$(for p in @sveltejs/kit svelte react next vue nuxt astro solid-js kysely drizzle-orm prisma tailwindcss @renui/svelte typescript vitest playwright eslint biome; do has "$node" "\"$p\"" && printf '%s ' "$p"; done)"
 fi
 has "$list" '/composer\.json$' && printf 'php: %s\n' "$(for p in laravel/framework inertiajs; do has "$php" "$p" && printf '%s ' "$p"; done)"
 [ -f rust-toolchain.toml ] && printf 'toolchain: rust-toolchain.toml\n'
@@ -91,8 +91,7 @@ if has "$node" '"kysely"[[:space:]]*:'; then
 fi
 has "$php" 'laravel/framework' && { add backend.md; add laravel.md; }
 has "$node" '"svelte"' && { add design.md; add svelte.md; }
-has "$node" '"@renui/svelte"|"@lumi-ui/svelte"' && add renui.md
-has "$node" '"@lumi-ui/svelte"' && printf 'renui: legacy @lumi-ui/svelte pinned; 2.0 migration in renui.md\n'
+has "$node" '"@renui/svelte"' && add renui.md
 has "$node" '"react"|"next"|"vue"|"nuxt"|"astro"|"solid-js"|"tailwindcss"' && add design.md
 printf 'read-if-touched:%s\n' "${r:- (stack not recognized; route by the table in SKILL.md)}"
 exit 0

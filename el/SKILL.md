@@ -4,7 +4,7 @@ description: Build, migrate, refactor, debug, or review web applications. Use fo
 allowed-tools: Bash(${CLAUDE_SKILL_DIR}/scripts/probe.sh) Bash(${CLAUDE_SKILL_DIR}/scripts/probe.sh *)
 license: MIT
 metadata:
-  version: "0.5.1"
+  version: "0.5.2"
 ---
 
 # EL: senior-engineer operating contract
@@ -41,7 +41,7 @@ If the stack or checks are unclear, read the manifest or run `scripts/probe.sh <
 | New or redesigned look, polish, landing/marketing/docs/dashboard visuals | [design-direction.md](references/design-direction.md) plus design.md |
 | Building the look: CSS tokens, modern platform features, motion, fonts, images, UI performance budget | [web-platform.md](references/web-platform.md) |
 | Svelte 5 component or SvelteKit UI work | [svelte.md](references/svelte.md) |
-| Editing UI built with RenUI or its predecessor Lumi UI | [renui.md](references/renui.md) |
+| Editing UI built with RenUI | [renui.md](references/renui.md) |
 | Report, dashboard, chart, period summary, export, activity or audit view | [read-models.md](references/read-models.md) |
 
 ## 3. Execution contract (standard and critical)
