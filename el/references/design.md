@@ -1,6 +1,6 @@
 # Design rules (D1-D50)
 
-Interaction, presentation, accessibility. Preserve the existing design system. For a new or redesigned look read design-direction.md as well; Svelte work also reads svelte.md; RenUI products read renui.md.
+Interaction, presentation, accessibility. Preserve the existing design system.
 
 ## Contents
 - Which rules apply
@@ -20,29 +20,29 @@ Interaction, presentation, accessibility. Preserve the existing design system. F
 | Styling within the existing system | D2-D5, D31-D38 |
 | Page, list, table, navigation | D1-D18, D27-D30, D39-D42 |
 | Report, dashboard, chart, activity view | D6, D10, D13-D15, read-models.md |
-| Form, dialog, mutation | D1-D8, D19-D29, D39-D42 |
+| Form, dialog, mutation | D1-D8, D14, D17, D19-D29, D39-D42 |
 | Dependency, heavy asset, slow screen | D47-D49 |
 | Showing user, model, or third-party content | D50, security.md |
 | New visual language or redesign | Establish direction, D31-D38, design-direction.md |
 
-Before writing JavaScript or adding a dependency for an overlay, positioning, transition, validation, or scroll effect, check whether the platform already provides it within the project's browser support: the `modern-web-guidance` skill when installed, otherwise MDN and Baseline (web-platform.md lists current candidates by tier).
+Before writing JavaScript or adding a dependency for an overlay, positioning, transition, validation, or scroll effect, check what the platform provides within the project's browser support (the `modern-web-guidance` skill when installed, else MDN and Baseline; web-platform.md lists candidates by tier).
 
 ## Establish direction
 
 Inspect the target and its closest working neighbor. Identify the user, primary task, real content, device, network, and constraints. Decide whether the request preserves, extends, or replaces the visual language; a missing design document does not make an app a blank canvas.
 
-Composition follows the visitor's purpose, chosen from the surface, not the product: Operate (finishing work) favors scanability, consistency, and earned familiarity; Read favors structure and typography; Persuade (choosing a product) favors a clear proposition, a working action, and credible evidence; Experience lets the artifact lead. A dashboard and its marketing page are different modes with different density; design-direction.md says how ambition scales by mode.
+Composition follows the surface's mode, not the product's: Operate (finishing work) favors scanability, consistency, and earned familiarity; design-direction.md sets the ambition for Read, Persuade, and Experience surfaces.
 
-For a genuinely new visual system write a compact brief (purpose, content hierarchy, type roles, semantic palette, spacing and density, interaction states), implement and inspect one representative screen, then spread. Keep durable choices in the existing design owner; no separate document is required.
+A genuinely new visual system starts from a compact brief (purpose, hierarchy, type, palette, spacing, states) recorded per design-direction.md; implement and inspect one representative screen, then spread.
 
 ## Foundation
 
 - **D1. Follow the framework's state model.** Use its primitives for mutable input, derived values, and external sync with cleanup (Svelte runes: svelte.md). Never migrate the framework as a side effect.
-- **D2. Extend the design system.** Prefer its public components, utilities, semantic tokens. RenUI in RenUI products; elsewhere preserve the adopted system. No competing kit for one screen.
+- **D2. Extend the design system.** Prefer its public components, utilities, semantic tokens; no competing kit for one screen.
 - **D3. Respect public styling boundaries.** Supported variants and theme inputs only; never target private component selectors. Compose from supported primitives or add a reusable capability at its owner.
 - **D4. Make color meaningful.** Pair status color with text or shape; use semantic foreground/background pairs. Brand color never redefines success, danger, or other feedback.
 - **D5. One icon language.** The installed set, consistent stroke and size, narrow imports. Hide decorative icons from assistive tech; controls still need names.
-- **D6. Respect the authority boundary.** The server enforces authorization and validates mutations. Client checks reuse native constraints or the server's own schema or function; they never restate a server rule. Render server-owned totals, balances, status, period bounds, and permissions from typed facts. Never infer them from formatted text. For a draft preview with all inputs available locally, reuse the same pure domain calculation. A preview that depends on private or changing server facts needs a server result; coalesce rapid edits and discard stale replies. Treat previews as provisional. Offline and client-only tools keep pure computation local.
+- **D6. Respect the authority boundary.** The server enforces authorization and validates mutations. Client checks reuse native constraints or the server's own schema or function; they never restate a server rule. Render server-owned totals, balances, status, period bounds, and permissions from typed facts, never from formatted text. For a draft preview with all inputs available locally, reuse the same pure domain calculation. A preview that depends on private or changing server facts needs a server result; coalesce rapid edits and discard stale replies. Treat previews as provisional. Offline and client-only tools keep pure computation local.
 - **D7. Reuse state owners.** Contract types, transport, notifications, navigation, formatting, brand, and session each have an existing home. Locale, currency, and time zone come from product context.
 - **D8. Ship working affordances.** Every visible action performs its promised task. No decorative controls, fabricated metrics, invented testimonials, or empty future routes.
 - **D50. Render untrusted content as text.** User, model, and third-party content goes through the framework's escaping; a raw-HTML sink (`{@html}`, `v-html`, `dangerouslySetInnerHTML`, `{!! !!}`, `innerHTML`) takes only sanitized output, and a data-bound URL needs an allowed scheme (security.md).
@@ -54,7 +54,7 @@ For a genuinely new visual system write a compact brief (purpose, content hierar
 - **D11. Explain prerequisites.** Use server-provided capabilities and reasons. Hide irrelevant or sensitive actions; disable with an explanation when discovery helps the task.
 - **D12. Name destructive consequences.** Identify the object and the irreversible effect. Choose confirmation or undo by reversibility and risk; color alone is not confirmation.
 - **D13. Choose density deliberately.** Frequent work, meaningful grouping, fast scanning. Charts, ornament, and empty space must earn their place through the task or brief.
-- **D14. Compose before styling.** Start from an existing structure: navigation, heading and context, actions, feedback, content. Every action has a home (page header, section header, row, or dialog footer) and a view has one primary action; a control that fits none of them means a group is missing. A card around every section is not a requirement.
+- **D14. Compose before styling; recompose as a group grows.** Start from an existing structure: navigation, heading and context, actions, feedback, content. Each action lives in the home that matches its scope (page header, section header, row, dialog footer), and a view has one primary action; a control with no fitting home means a group is missing. Adding to a group means reviewing the whole group, never just appending: the primary and the most-used stay in view where users expect them, the rarely used move one step away, and a set that outgrows a glance splits by meaning (a long form into sections, tabs, or steps). Four header buttons usually call for a menu. Not every section needs a card.
 - **D15. Match the data structure.** Tables compare columns, lists support scanning, cards are independently meaningful objects. A table has one identifying column, aligned figures, a stated order, and only the columns the task compares. Bound growing results with pagination or justified virtualization; keep usable semantics on small screens.
 - **D16. Preserve identity.** Stable row keys, clear selection and status, action names that identify their target. Essential actions never hide behind hover alone.
 - **D17. Choose the interaction container.** Dialog for a short focused interruption, inline edit for local change, page for deep links or complex work. A form holds fields: choosing among many uses a search picker that shows the choice, not the collection, and work with lines, a growing list, or more than a screen of fields is a page. CRUD does not imply a modal.
@@ -92,7 +92,7 @@ For a genuinely new visual system write a compact brief (purpose, content hierar
 - **D40. Name controls accessibly.** Associate help and error text, label icon-only actions, useful image alternatives. Convey state beyond color; announce important async changes without repetition.
 - **D41. Verify focus.** Every action works by keyboard with visible focus. Focus enters a dialog, stays inside a modal, returns sensibly on close. Pick an initial target suited to every input device (a heading can avoid raising the mobile keyboard). Honor standard dismissal except a justified, bounded critical operation.
 - **D42. Preserve interaction semantics.** No controls nested inside a clickable card. Menu roles only for real menus. Keyboard alternatives for pointer-only gestures.
-- **D43. Write in the product's language.** Concrete verbs and objects, consistent domain terms, direct consequences. Skill text is English; product copy follows the product's locale.
+- **D43. Write in the product's language.** Concrete verbs and objects, consistent domain terms, direct consequences. Product copy follows the product's locale.
 - **D44. Make errors actionable.** State the problem and the recovery, without blame or internals. Unexpected failures may show a safe support reference, never stack traces or secrets.
 - **D45. Explain consequences in help text.** State constraints before submission, especially irreversible ones. Never repeat the label as its description.
 - **D46. Centralize formatting.** Locale-aware helpers for dates, plurals, units, exact money. Preserve identifier strings and business time semantics; never convert exact decimals to floats just to render.
@@ -102,7 +102,7 @@ For a genuinely new visual system write a compact brief (purpose, content hierar
 
 ## Verify the rendered result
 
-Run applicable project checks. For a material UI change open the affected route, exercise the primary action and the important recovery path, and inspect narrow and wide layouts, supported themes, keyboard navigation, zoom, long content, and console and network errors. Batch related visual checks, fix what you see, inspect again. Read the accessibility tree or a text snapshot first; screenshot only what pixels show (layout, alignment, contrast, imagery, motion).
+For a material UI change open the affected route, exercise the primary action and the important recovery path, and inspect narrow and wide layouts, supported themes, keyboard navigation, zoom, long content, and console and network errors. Batch related visual checks, fix what you see, inspect again. Read the accessibility tree or a text snapshot first; screenshot only what pixels show (layout, alignment, contrast, imagery, motion).
 
 Baseline: [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/) unless the project requires stricter. Check rendered text contrast (4.5:1 normal, 3:1 qualifying large text), non-text UI contrast (3:1), text resize to 200%, reflow at 320 CSS px for vertical scrolling, visible unobscured keyboard focus, and pointer targets of at least 24 by 24 CSS px or an applicable exception. These are focused checks, not proof of conformance.
 
