@@ -82,6 +82,17 @@ class PackageTests(unittest.TestCase):
         self.entry.write_text(ENTRY + "\n[External](linked.md)\n")
         self.assertTrue(checker.check(self.root))
 
+    def test_heading_fragments_resolve_in_the_target_document(self):
+        ref = self.skill / "references/example.md"
+        ref.write_text("# Example\n## Étape: `Setup`\n## Étape: `Setup`\n~~~md\n## Sample only\n~~~\n")
+        good = "[Here](#test) [There](references/example.md#%C3%A9tape-setup-1)"
+        self.entry.write_text(ENTRY + good)
+        self.assertEqual(checker.check(self.root), [])
+        for target in ("#missing", "references/example.md#test", "references/example.md#sample-only"):
+            with self.subTest(target=target):
+                self.entry.write_text(ENTRY + f"[Bad]({target})")
+                self.assertTrue(any(target in error for error in checker.check(self.root)))
+
     def test_broken_links_unreachable_references_and_rule_citations(self):
         for text in (
             ENTRY.replace("references/example.md", "references/missing.md"),
@@ -119,6 +130,16 @@ class PackageTests(unittest.TestCase):
 
 
 class BudgetTests(unittest.TestCase):
+    def test_lint_checks_cross_reference_files_with_fragments(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            skill = Path(temporary) / "el"
+            shutil.copytree(ROOT / "el", skill)
+            with (skill / "references/structure.md").open("a") as file:
+                file.write("\n[Missing](missing.md#heading)\n")
+            result = subprocess.run(["sh", str(skill / "scripts/lint.sh")], capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("dead cross-link: missing.md", result.stdout)
+
     def test_lint_accepts_each_limit_and_rejects_one_extra_byte(self):
         with tempfile.TemporaryDirectory(prefix="elskill-budget-") as temporary:
             skill = Path(temporary) / "el"

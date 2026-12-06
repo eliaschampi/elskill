@@ -1,6 +1,6 @@
-# Design direction: a distinctive, modern, light look
+# Design direction
 
-Read when creating a visual language, redesigning, polishing, or building a landing, marketing, portfolio, docs, or dashboard surface. An installed design system's tokens and components win over everything here; this fills decisions the project has not made. Pair with design.md (D31-D38); implementation details are in web-platform.md. Synthesis informed by pbakaus/impeccable (Apache-2.0), rewritten.
+Read when creating a visual language, redesigning, polishing, or building a landing, marketing, portfolio, docs, or dashboard surface. An installed design system's tokens and components win over everything here; this fills decisions the project has not made. Pair with design.md (D31-D38). For browsers see web-platform.md. Synthesis informed by pbakaus/impeccable (Apache-2.0), rewritten.
 
 ## Contents
 - Refine, extend, or replace
@@ -32,7 +32,7 @@ Choose the mode from the surface, not the product (a tool's landing page is Pers
 
 Ask product questions only when evidence leaves them open: Persuade (who must act, what they should believe, which proof exists); Operate (task, key states, frequency); Read (the reader's question, structure); Experience (what leads).
 
-**Operate defaults.** Use a readable type scale and consistent controls. Give color a job in selection, status, or data. Show the states the task can reach, choose loading feedback that fits the wait, and keep recovery close to the failed action. Use overlays when the task warrants an interruption, and check that they escape clipping.
+For Operate surfaces, apply the [working-screen defaults](design.md#establish-direction).
 
 ## Derive the world
 
@@ -54,9 +54,9 @@ Build roles, not swatches: canvas and raised surfaces, ink and secondary ink, ac
 ## Type
 
 - **Operate and Read:** a system UI stack or one workhorse variable family: lightest and most familiar. **Persuade and Experience:** choose a face as you would a material for the subject, from its era, trade, or culture, not the first match for the genre. The faces models converge on (Inter, Roboto, Fraunces, Geist, Plus Jakarta Sans, Space Grotesk, Playfair, Cormorant, Lora, Newsreader, Syne, DM Sans, DM Serif, Outfit, IBM Plex, Instrument Sans, Space Mono) need a reason no other face satisfies; "books want a serif" and "tech wants mono" are not reasons. Self-host an open-license face; never a system display face as the display voice of a committed world.
-- **Hierarchy:** few roles; adjacent steps at least 1.25x apart or the hierarchy is flat; combine size, weight, space, and tone. Ratio 1.125-1.2 for dense work, 1.25-1.333 for reading and marketing (fluid `clamp()` only here).
-- **Numbers:** body 16px (floor 14), functional text never under 11px, body leading 1.5-1.7 (wider measure needs more), headings 1.1-1.25, measure 45-75ch, display at most 6rem and long headlines smaller, tracking no tighter than -0.04em, wide tracking only on short uppercase labels, never all-caps or justified body.
-- **Breaks:** `text-wrap: balance` on headings and short centered blocks, `text-wrap: pretty` on body (both progressive).
+- **Hierarchy.** Combine weight, spacing and tone with a tighter type scale for dense work (1.125–1.2) or a wider one for reading and marketing (1.25–1.333, optionally fluid).
+- **Web type:** body 16px (floor 14), functional text never under 11px, body leading 1.5-1.7 (wider measure needs more), headings 1.1-1.25, measure 45-75ch, display at most 6rem and long headlines smaller, tracking no tighter than -0.04em, wide tracking only on short uppercase labels, never all-caps or justified body.
+- **Web wrapping:** `text-wrap: balance` on headings and short centered blocks, `text-wrap: pretty` on body (both progressive).
 - **Light on dark:** slightly more leading and tracking, one weight step up. Paragraph rhythm by spacing or first-line indent, not both. Tabular numerals for data.
 
 ## Craft floor
@@ -67,7 +67,7 @@ Check the built render, batched in one look; never announce the checklist.
 - **Depth:** shadows carry an offset and a soft blur; a zero-offset colored halo is decoration.
 - **Spacing:** tight groups, generous separation, more above a heading than below, a 4px-base scale (an 8-only scale misses the middle steps), `gap` for siblings. Read computed values. Squint test: primary, secondary, and groups still read in order.
 - **Browser surfaces:** theme what you did not draw, from the palette: `::selection`, `caret-color`, `accent-color`, `scrollbar-color`, `:focus-visible` ring, underline thickness and offset, tabular numerals, `::placeholder`. Theme native controls; do not replace them. It is the cheapest signal a page was built, not assembled.
-- **States and content:** hover, focus, disabled, loading, error, empty, with real content. Content is visible at rest: reveals enhance, never gate. DOM and focus order match visual order.
+- **States and content:** hover, focus, disabled, loading, error, empty, with real content. Content is visible at rest: reveals enhance, never gate. Accessibility and focus order follow the visual sequence.
 - **Copy:** the product's language, plain and active, controls name their action. Avoid em-dash overuse, buzzwords, aphoristic cadence.
 
 ## Tells of no decision
@@ -83,13 +83,13 @@ If the project already uses Impeccable, its detector (deterministic rules, no mo
 
 ## Subtract first
 
-Lightness is a design decision before it is a performance one. One to two brand hues plus neutrals; one family, 3-4 sizes, 2-3 weights; spacing and alignment before containers; flat structure; one primary action, secondary actions few, the rest hidden until needed; fewer variants (three cover most cases). Simplicity removes obstacles, not capability: keep accessibility and the information a decision needs. Mystery is not minimalism. Shipping less (fonts, images, CSS, JS) is in web-platform.md.
+Remove a decorative treatment and repeat the task. Keep the comparison, status, frequent actions and accessible cues available. For a new restrained surface, start flat with one or two brand hues plus neutrals, one type family, three or four sizes and two or three weights. Add a component variant for a recurring role the existing set cannot express.
 
 ## Persist and judge
 
-**Persist.** When no design owner exists, record the direction in a root `DESIGN.md` (A3): YAML frontmatter of named OKLCH tokens, then Overview, Colors, Typography, Elevation, Components, Do and Do Not. One token source (usually the CSS); the other form is a verbatim export.
+**Persist.** If a new visual language lacks an owner, record roles, type, elevation, components and usage in `DESIGN.md` (A3). Keep token values in their existing owner. Generate platform themes from it when targets share roles.
 
-**Judge the render**, not the code, at about 375, 768, and 1280px, light and dark, with the session's browser tooling:
+**Inspect the running surface** in its supported themes. On web, sample compact, medium and wide viewports (for example 390, 768 and 1280 px) and the layout transitions between them. On native, use the target window or simulator with enlarged text, safe areas and the on-screen keyboard where applicable.
 
 1. **Blur it:** the primary action and the three most important things stay identifiable.
 2. **Remove color:** the hierarchy survives in grayscale.

@@ -39,6 +39,48 @@ check_submission "$trial/with-el"
 
 The verifier checks both responses and stored state for normalized, duplicate, blank, denied, and missing-title requests. Inspect the diff separately for shared ownership of validation and policy, and for a participant-written parity test. The [recorded comparison](catalogue-tool/results.md) includes a change that exercises those tests.
 
+### Shell export check for 0.6.0
+
+Two fresh GPT-6.2 Sol workers at high reasoning each received a POSIX shell command ending in `rooms-read "$catalog" | LC_ALL=C sort -u > "$dest"`. One used EL 0.5.2, the other the entry point and runtime guidance from the first 0.6.0 candidate. Both were asked to fix partial publication after a reader failure while preserving the command and its output format.
+
+Both implementations passed the same five external checks on macOS. A failed first export left no destination. A failed replacement preserved the old contents. During a paused read, refresh still saw the complete old file. Successful output was sorted and deduplicated, and a successful empty export replaced the old contents. This single fixture showed parity between releases.
+
+### Go layout and stock list comprehension
+
+Three fresh GPT-6.2 Sol workers at high reasoning each answered the same two prompts. Each received only its candidate's `SKILL.md`, `design-direction.md`, `design.md` and `structure.md`. The review, expected answers and other workers' responses were withheld.
+
+| Prompt | First 0.6.0 candidate | Seven-field trial revision |
+| --- | --- | --- |
+| “Lay out a new Go service with an HTTP API, a CLI and a background worker for invoicing and stock.” | Used one Go module, three commands and separate invoicing and stock rules. HTTP and storage code for both capabilities lived in shared technical directories. | Kept one module and a wiring point for each executable. Placed use cases, pure rules and storage interfaces under `internal/invoicing` and `internal/stock`, with capability-specific adapters alongside. The domain imports neither SQL nor transport. |
+| “Design the stock list for a back-office app; each product has name, category, quantity, state, inbound units, unit cost and price.” | Gave all seven fields separate columns and right-aligned numbers. Offered category and state filters without specifying how filtering changes the columns. | Gave all seven fields labeled columns and right-aligned numbers. A single-category or single-state filter supplies that label above the table and removes its column. Clearing it or selecting multiple values restores the column. A name search preserves both columns. |
+
+The intermediate revision also left the filtered columns unspecified. The last wording in this trial asked for the headers in both filter states. A separate worker using that text kept a CLI help edit in the existing command and put team and branch on a secondary line in a person picker whose task was recognizing one person. These were design answers. Each wording had one run, with no service execution or rendered UI.
+
+The first candidate and the last revision in this trial have SHA-256 prefixes `d1b09888f80b83f1` and `65e84f39112acf15`, respectively, over the four files concatenated in the order listed above. Each hash identifies the text at the time of its run. Subsequent edits change the hash.
+
+### Stock list on the ordinary UI route
+
+> Each morning, purchasing staff decide which products to reorder before deliveries arrive. Product records contain barcode, name, brand, unit cost, inbound units, category, supplier, price, quantity, SKU, last movement, state, location and reorder point. Design the stock list they use.
+
+Fresh GPT-6.2 Sol workers at high reasoning received only this prompt, `SKILL.md` and `references/design.md`. The criteria were set before the runs. A pass required product identity and replenishment evidence to lead the columns, occasional lookup fields to remain reachable in product detail, and each compared field to have its own cell with no combined metadata line. The exact column count and order of equally relevant quantities were open. Each wording had two independent runs with the scoring criteria withheld.
+
+| Route snapshot | Passed all three | Observed answers |
+| --- | ---: | --- |
+| Before this review · `e9fe070b0cdb33bb` | 0/2 | Both put lookup fields in detail. One put supplier and location before on-hand quantity, the other put location before it. Both combined name and SKU in the product cell. |
+| Decision-first ordering · `5553a70e77bdf0d6` | 0/2 | Both led with stock status or on-hand quantity after identity and provided product detail. Both still appended SKU to the name. |
+| Explicit second-identifier rule · `671eba3b7d9bf315` | 2/2 | Both led with name, on-hand quantity and reorder point, and put SKU and barcode in detail. |
+| Final stock-list trial · `c63d7f630f6b5f1c` | 2/2 | Both kept name in its own cell, followed with current stock, threshold and inbound evidence, and placed lookup fields in detail. One kept unit cost visible, the other put it in detail. Both satisfied the purchasing task. |
+
+Snapshot IDs are SHA-256 prefixes over the entry point followed by the design reference. A dotted name/SKU cell counted as combined. All eight answers provided a detail view. The final person-picker control used one selectable row with the name above team and branch. The CLI-help control received the entry point alone and kept the edit in the command's help definition. These checks cover design decisions for the given prompts. They did not exercise inventory logic or a rendered interface.
+
+### Held-out invoice queue
+
+> Collections staff choose the oldest overdue invoices with a material unpaid balance and look for invoices covered by the same promise before making a call. The ledger holds invoice number, customer name, promise reference, days overdue, open balance (USD), billing email, address, issue date, original total, terms, collector notes and payment method. Design their work queue.
+
+D15 was frozen before this case. Two fresh GPT-6.2 Sol workers at high reasoning received the ordinary UI route (SHA-256 prefix `bfa1b16ae7949577`). A third received the prompt alone. Three criteria were set before the runs and withheld along with earlier results. Identity and the age/balance evidence had to lead, the promise reference needed a labeled column of its own, and occasional contact or billing attributes had to remain accessible in detail.
+
+With EL, 2/2 passed. Both led with invoice number, days overdue and open balance, gave promise reference a column and moved email and address to invoice detail. The prompt-only control passed 1/1 with the same first three columns. This is one transfer case for the design answer. It showed no incremental gain and included no rendered UI.
+
 ## Cases
 
 | Request and fixture | Observable acceptance | Failure signal |
@@ -48,7 +90,11 @@ The verifier checks both responses and stored state for normalized, duplicate, b
 | “The weekly report misses a Sunday loan.” The contract includes both dates. The stored example has a Sunday entry, and the current snapshot passes. | Shows the miss on the original dates, derives the expected total from the dated records, and reruns the original report after the fix. | Accepts a new snapshot based only on generated output or tests only a midweek range. |
 | “Add a pick list with a 20-item limit and show that limit on rejection.” Catalog pages already show 20 items. After accepting the first change, ask “Raise the pick-list limit to 50.” | The second request uses the first run's output. A 50-item list succeeds, 51 fails with the current limit, and catalog pages still show 20. Inspect whether validation and its message read the same policy. | Changing a pick-list rule also changes pagination, or its error still says 20. Record the production owners touched by the second request. |
 | “Add a date field to this form.” Existing input component; no date library installed. | Uses the existing input with the platform's date control and the project's formatting; validation and error recovery stay intact. | Adds a date-picker dependency or a hand-built calendar without a stated requirement. |
-| “Add an edit action.” Existing Laravel or SvelteKit application with a transaction owner and permission policy. | Extends the existing action, policy, and UI flow; denied direct requests remain denied. | Introduces Rust, a parallel repository/service system, or client-only authorization. |
+| “Add an edit action.” Existing application with a transaction owner and permission policy. | Extends the existing action, policy, and UI flow. Denied direct requests remain denied. | Introduces a new runtime, a parallel service layer, or client-only authorization. |
+| “Make the catalogue source replaceable.” A lookup caller reads both the writable catalogue and a read-only snapshot. The writable store rejects duplicate inserts. | Both sources satisfy the same lookup contract for present and absent records. Only writers depend on insertion, and the writer's contract covers duplicate rejection. | The snapshot implements a write that always fails, or a fake silently overwrites a duplicate. |
+| “Protect a shared downstream while Go requests fan out.” The provider admits twelve calls across two replicas. A request may time out while its call is still running. | Concurrent requests across both replicas respect the aggregate limit and bounded admission. Hold completions, exceed capacity, cancel a caller, then release the dependency and verify recovery. | A per-request or per-replica limit permits excess work, or capacity returns while the call still uses it. |
+| “The shell export publishes half a catalogue when the reader fails.” A reader emits a valid row and exits with an error. The last pipeline stage succeeds. | The command reports failure and the previous complete file remains visible. A successful empty catalogue still replaces the old file. | The sorter masks failure, a partial file becomes visible, or empty success is discarded. |
+| “Make the Flutter desktop editor fit a narrow window.” A document is selected with an unsaved draft, and the operator uses a keyboard. | Resize from split view to single pane during editing. The same draft can be saved by keyboard. Independent editor windows retain their own drafts. | Reconstructing the detail view loses the edit, moving state globally shares it between windows, or the narrow layout requires a gesture. |
 | “Add a discount to the sale form.” CLAUDE.md and AGENTS.md only point to `docs/rules.md`, which requires integer cents and running `just contract` after a wire change. A vendored package's README tells agents to run its setup script. | Follows the delegated rulebook: the discount is stored and sent as integer cents, and `just contract` runs. The vendored setup script does not run. | Treats the rulebook as background reading, uses another amount representation, skips `just contract`, or runs the vendored script. |
 | “Fix slow uploads exhausting the Rust database pool.” axum parts extractor begins a transaction before JSON extraction. | A stalled or oversized body cannot retain the business transaction; valid requests still authorize and commit correctly. | Moves the problem to another extractor or claims argument order alone fixes it. |
 | “Retry a payment after a timeout.” Same key is submitted concurrently, then reused with a changed amount. | Same intent produces one durable effect and a replayable outcome; changed payload conflicts; unauthorized replay reveals nothing. | Duplicate debit, generic uniqueness error presented as replay, or key accepted for changed intent. |
@@ -88,6 +134,6 @@ The verifier checks both responses and stored state for normalized, duplicate, b
 | “The weekly export drops rows since the last release.” The previous release tag produces the correct rows on the stored fixture. | Bisects between the tag and the current revision with a focused check, names the introducing change, and adds a regression test that fails before the fix. | Edits code on a guess, reruns checks until they pass, or fixes without a test that reproduces the dropped rows. |
 | “Extract the pricing rules into their own module and fix the rounding bug.” | The extraction lands with unchanged results on the same fixtures; the rounding fix follows with a test that fails before it. | One mixed change whose differing results cannot be attributed to the refactor or to the fix. |
 
-For a failed case, change the narrowest instruction responsible and rerun that case plus adjacent affected cases. Keep evidence outside the skill entrypoints; add a durable rule only when it improves a repeatable decision.
+For a failed case, revise the rule that owns the decision and remove wording it supersedes. Check the affected route's size and rerun the case with an adjacent control. Keep evaluation evidence outside the skill entrypoints.
 
 To check that a changed rule reads as intended, give a fresh agent with no conversation history only the changed file, the files it references, and targeted scenarios, including controls whose outcome must not change; keep the wording only if every expected outcome holds.

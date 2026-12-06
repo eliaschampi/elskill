@@ -1,8 +1,8 @@
 # elskill
 
-Build, refactor, and debug modern web software with `$el`, an engineering skill for coding agents. It helps turn a product goal into a working feature, preserve behavior through a refactor, and verify that architecture, backend logic, and interface design work together.
+Use `$el` for engineering changes across services, command-line tools and desktop, mobile or web apps. Start from what a caller needs to do. Follow that operation to the code that owns the decision, then verify the result through the same entry point.
 
-EL starts with the risk of the change. A small edit gets the nearest relevant check. A change to payments, authorization, or stored data calls for a failing test first and evidence that the fix holds under the conditions that can break it. For a new product, EL starts with one working path that a user can exercise, then expands from there.
+EL starts with the risk of the change. A reversible edit within one owner gets the nearest relevant check. A change to payments, authorization, concurrent writes or data migration calls for a failing test first and evidence under the conditions that can break it. For a new product, EL starts with one working path a user can exercise.
 
 ## Install
 
@@ -36,20 +36,11 @@ Use $el to consolidate two report implementations. Compare their rows and totals
 on the same fixtures, including empty periods, and preserve the export format.
 ```
 
-[The skill entry point](el/SKILL.md) classifies the change and routes the agent to the relevant guidance. It uses the project's existing stack and design system. When project context is missing, the read-only probe can identify manifests, instruction files, and likely check commands.
+Use the [routing table](el/SKILL.md#read-by-change) to select references for a change. Worker cancellation uses the runtime reference in any language. A Flutter form uses the shared design rules with the project's components. When the stack or checks are unclear, the read-only probe identifies manifests, instruction files and likely commands.
 
 ```bash
 sh el/scripts/probe.sh /path/to/project
 ```
-
-| What you are working on | Guidance |
-| --- | --- |
-| New projects, module boundaries, or documentation | [Project structure](el/references/structure.md) |
-| Cross-layer changes, language or framework migrations, refactors, new dependencies, reviews, or performance claims | [Architecture](el/references/architecture.md) |
-| APIs, domain logic, data, authorization, or workers | [Backend](el/references/backend.md) and relevant stack references |
-| Login, sessions, XSS, security headers, or stored secrets | [Security](el/references/security.md) |
-| Interfaces, forms, accessibility, or visual direction | [Design](el/references/design.md), [visual direction](el/references/design-direction.md), and [web platform](el/references/web-platform.md) |
-| Reports, dashboards, exports, or audit views | [Read models](el/references/read-models.md) |
 
 For review findings, cite the relevant rule and repository revision. The rule groups are architecture (`A1`–`A25`), backend (`B1`–`B47`), and design (`D1`–`D50`).
 

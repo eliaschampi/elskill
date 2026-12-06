@@ -25,40 +25,38 @@ Interaction, presentation, accessibility. Preserve the existing design system.
 | Showing user, model, or third-party content | D50, security.md |
 | New visual language or redesign | Establish direction, D31-D38, design-direction.md |
 
-Before writing JavaScript or adding a dependency for an overlay, positioning, transition, validation, or scroll effect, check what the platform provides within the project's browser support (the `modern-web-guidance` skill when installed, else MDN and Baseline; web-platform.md lists candidates by tier).
+Check browser support before reimplementing a primitive in JavaScript (web-platform.md). Use native toolkit controls, semantics and input conventions on native targets.
 
 ## Establish direction
 
-Inspect the target and its closest working neighbor. Identify the user, primary task, real content, device, network, and constraints. Decide whether the request preserves, extends, or replaces the visual language; a missing design document does not make an app a blank canvas.
+Inspect the target and a working neighbor with real content, device and network constraints. Follow the brief on preserving, extending or replacing the visual language. Test a new direction on one screen (design-direction.md).
 
-Composition follows the surface's mode, not the product's: Operate (finishing work) favors scanability, consistency, and earned familiarity; design-direction.md sets the ambition for Read, Persuade, and Experience surfaces.
-
-A genuinely new visual system starts from a compact brief (purpose, hierarchy, type, palette, spacing, states) recorded per design-direction.md; implement and inspect one representative screen, then spread.
+**Operate defaults.** Compare with the best tools operators know. Show the rows, labels and figures needed for a frequent decision in one pass. Feature a summary only when it answers the page's question. Use color for state, selection and data. Check action and recovery at working density.
 
 ## Foundation
 
-- **D1. Follow the framework's state model.** Use its primitives for mutable input, derived values, and external sync with cleanup (Svelte runes: svelte.md). Never migrate the framework as a side effect.
+- **D1. Give task state a stable owner.** Preserve selection and drafts across split-pane and detail layouts. Derive computable values from their inputs. Keep focus and animation local and release view subscriptions on disposal.
 - **D2. Extend the design system.** Prefer its public components, utilities, semantic tokens; no competing kit for one screen.
-- **D3. Respect public styling boundaries.** Supported variants and theme inputs only; never target private component selectors. Compose from supported primitives or add a reusable capability at its owner.
+- **D3. Respect public styling boundaries.** Use public variants and theme inputs. Extend the owner for a missing capability. Never target private selectors or widget internals.
 - **D4. Make color meaningful.** Pair status color with text or shape; use semantic foreground/background pairs. Brand color never redefines success, danger, or other feedback.
 - **D5. One icon language.** The installed set, consistent stroke and size, narrow imports. Hide decorative icons from assistive tech; controls still need names.
-- **D6. Respect the authority boundary.** The server enforces authorization and validates mutations. Client checks reuse native constraints or the server's own schema or function; they never restate a server rule. Render server-owned totals, balances, status, period bounds, and permissions from typed facts, never from formatted text. For a draft preview with all inputs available locally, reuse the same pure domain calculation. A preview that depends on private or changing server facts needs a server result; coalesce rapid edits and discard stale replies. Treat previews as provisional. Offline and client-only tools keep pure computation local.
+- **D6. Respect the authority boundary.** The server authorizes and validates writes. Client checks use native constraints or shared validation. Render server-owned figures, status, periods and permissions from typed facts. For a provisional preview, reuse the pure calculation locally when all inputs are available. For private or changing server facts, coalesce requests and discard stale replies. Client-only calculations stay local.
 - **D7. Reuse state owners.** Contract types, transport, notifications, navigation, formatting, brand, and session each have an existing home. Locale, currency, and time zone come from product context.
 - **D8. Ship working affordances.** Every visible action performs its promised task. No decorative controls, fabricated metrics, invented testimonials, or empty future routes.
-- **D50. Render untrusted content as text.** User, model, and third-party content goes through the framework's escaping; a raw-HTML sink (`{@html}`, `v-html`, `dangerouslySetInnerHTML`, `{!! !!}`, `innerHTML`) takes only sanitized output, and a data-bound URL needs an allowed scheme (security.md).
+- **D50. Render untrusted content as text.** Sanitize markup before rendering it, including in embedded web views. Allowlist URL schemes and validate deep-link destinations before dispatch (security.md).
 
 ## Task and structure
 
-- **D9. Make the next action obvious.** Give the primary task a clear path using familiar controls. When the brief targets workflow friction, try the smallest interaction change that addresses it. Compare the same task against the current flow on the relevant measure (steps, errors, or recovery), including keyboard use. Distinguish observed behavior from expected user benefit.
+- **D9. Make the next action obvious.** Use familiar controls for the primary task. For reported friction, try the smallest interaction change. Repeat the task before and after, including keyboard use. Distinguish observed steps, errors or recovery from expected benefits.
 - **D10. Design transitions.** Initial load, empty, no results, partial results, permission limits, validation, submission, success, failure, offline/timeout, stale data. Each state names the next useful action.
 - **D11. Explain prerequisites.** Use server-provided capabilities and reasons. Hide irrelevant or sensitive actions; disable with an explanation when discovery helps the task.
 - **D12. Name destructive consequences.** Identify the object and the irreversible effect. Choose confirmation or undo by reversibility and risk; color alone is not confirmation.
-- **D13. Choose density deliberately.** Frequent work, meaningful grouping, fast scanning. Charts, ornament, and empty space must earn their place through the task or brief.
-- **D14. Compose before styling; recompose as a group grows.** Start from an existing structure: navigation, heading and context, actions, feedback, content. Each action lives in the home that matches its scope (page header, section header, row, dialog footer), and a view has one primary action; a control with no fitting home means a group is missing. Adding to a group means reviewing the whole group, never just appending: the primary and the most-used stay in view where users expect them, the rarely used move one step away, and a set that outgrows a glance splits by meaning (a long form into sections, tabs, or steps). Four header buttons usually call for a menu. Not every section needs a card.
-- **D15. Match the data structure.** Tables compare columns, lists support scanning, cards are independently meaningful objects. A table has one identifying column, aligned figures, a stated order, and only the columns the task compares. Bound growing results with pagination or justified virtualization; keep usable semantics on small screens.
+- **D13. Set density by the decision.** For frequent work, keep the evidence an operator reads together visible in one scan. Test spacing and grouping with realistic volumes and labels.
+- **D14. Recompose a group when it grows.** Place each action at its scope (page, section, row or dialog). A needed control with no home signals a missing group. Give the view one primary action. Keep it and frequent actions visible as rare ones move into a menu. Split long forms by task and keep errors discoverable across sections, tabs or steps.
+- **D15. Order columns by the decision.** Lead with one identifying field, then the values that drive the next action. Give each field compared, sorted or scanned down the rows its own labeled column. A second identifier belongs in its own column if needed for comparison, otherwise in detail with occasional lookups. End-align figures, show sort order and preserve headers at narrow widths. Hide a column while a visible filter fixes its value for every row, then restore it. Page or virtualize growing results. Use lists for recognition and cards for self-contained items.
 - **D16. Preserve identity.** Stable row keys, clear selection and status, action names that identify their target. Essential actions never hide behind hover alone.
-- **D17. Choose the interaction container.** Dialog for a short focused interruption, inline edit for local change, page for deep links or complex work. A form holds fields: choosing among many uses a search picker that shows the choice, not the collection, and work with lines, a growing list, or more than a screen of fields is a page. CRUD does not imply a modal.
-- **D18. Fit layout to content.** Reading order, alignment, grouping, and responsive behavior before custom CSS. Gaps between groups at least double those within; few shared alignment edges; in working views start-align content and center only standalone blocks (empty states, sign-in). Test real labels and values, not ideal placeholders.
+- **D17. Match the container to the work.** Creating or editing a record alone gives no reason to open a modal. Edit a local value inline. Use a dialog for a short interruption, a page for deep links, line items or long forms. For a large collection, a search picker shows the selected item.
+- **D18. Fit layout to content.** Establish reading order, alignment and responsive groups with real labels and values. Use few alignment edges and at least twice the inner gap between groups. Start-align working content. Center only standalone blocks such as empty states.
 
 ## Forms and async work
 
@@ -68,22 +66,22 @@ A genuinely new visual system starts from a compact brief (purpose, hierarchy, t
 - **D22. Support keyboard submission.** A real form, sensible Enter, focus on the first invalid field or an error summary. Clear stale errors when corrected without erasing useful feedback early.
 - **D23. Reconcile authoritative results.** Patch locally only when the response preserves filters, sort, aggregates, and pagination; otherwise invalidate the affected query through its owner. Never blind-append to a filtered page.
 - **D24. Preserve retry identity.** An idempotency key belongs to one immutable submission intent. Reuse it after an ambiguous response; a changed payload gets a new intent and key. Reconcile an unknown result before offering another irreversible operation.
-- **D25. Protect drafts across interruption.** Restore eligible drafts after reauthentication or navigation per product privacy rules. Never persist passwords, payment secrets, or another tenant's draft in shared browser storage.
+- **D25. Protect drafts across interruption.** Follow product privacy rules on restoration after navigation, reauthentication or process death. Keep secrets and other tenants’ drafts out of shared storage.
 - **D26. Match controls to their promise.** A checkbox contributes to a submitted form; a switch changes an immediate setting. Persistent problems get persistent feedback; transient success may use notifications.
 - **D27. Load data at its owner.** Route loaders, actions, or the existing query layer. Key requests by route, tenant, filters, identity; cancel or discard stale responses so old results never overwrite a newer view.
 - **D28. Reuse the transport boundary.** Resource calls stay on the existing client or framework actions, preserving cancellation, typed errors, authentication, request context. No raw requests scattered through components.
-- **D29. Recover explicitly.** Reauthentication with a safe internal return path, denied access, field errors, rate limits, conflicts, network failure. Distinguish a failed mutation from an unknown outcome. For a closed generated error-code union make missing presentation handlers fail static checks, and keep a safe runtime fallback for unknown wire codes across deployments.
-- **D30. Choose rendering per surface.** Keep the app's strategy. SSR or prerendering for public discovery and reading; SPA behavior for interactive work. One browser-dependent component does not justify disabling SSR globally.
+- **D29. Recover explicitly.** Handle reauthentication with a safe internal return path, denials, field errors, rate limits, conflicts and network loss. Distinguish failed writes from unknown outcomes. Statically check presentation handlers for closed error-code unions. Provide a safe runtime fallback for newer wire codes.
+- **D30. Choose web rendering per surface.** Keep SSR or prerendering for public reading and discovery where appropriate. Isolate browser-only components so interactive work can coexist with SSR.
 
 ## Visual craft
 
 - **D31. Make hierarchy intentional.** Typography, proportion, spacing, and content establish identity. Avoid habitual gradients, glass, icon grids, and metric cards unless the brief justifies them; honor an explicitly requested style.
-- **D32. Give surfaces a role.** Group related content, separate distinct tasks, reserve elevation for real layering. One treatment per role, not nested decorative containers.
+- **D32. Give surfaces a role.** Group with spacing and alignment. A card distinguishes an item or task. Never nest cards for decoration. Reserve elevation for actual layers.
 - **D33. Keep geometry and motion coherent.** System spacing, radius, elevation, and timing tokens. Motion explains state or continuity, respects reduced motion, never delays input or comprehension.
 - **D34. Reuse before inventing.** Look for an existing token, variant, primitive, or neighboring pattern. Extract a shared primitive only when consumers share a visual responsibility.
 - **D35. Simplify without removing capability.** Cut props, branching, duplicated controls, decoration, while keeping contrast, feedback, discoverability, accessibility.
-- **D36. Scope CSS to its responsibility.** Follow project conventions; low specificity and public tokens; no global overrides that alter unrelated surfaces.
-- **D37. Respond to content and input.** Logical properties, flexible layouts, content-driven breakpoints. Verify text expansion, zoom, touch, narrow screens, supported writing directions; do not merely shrink the desktop composition.
+- **D36. Scope styles to their owner.** Use a subtree theme or low-specificity CSS. Check an unrelated view after changing a shared default.
+- **D37. Adapt to the available window and input.** Choose layout by content width and text scale. A narrow window may still have a keyboard. Resize mid-task and finish with the same input method.
 - **D38. Make overlays robust.** Established primitives for positioning, clipping, stacking, scrolling, focus. Test near viewport edges and under zoom.
 
 ## Accessibility and language
@@ -96,16 +94,14 @@ A genuinely new visual system starts from a compact brief (purpose, hierarchy, t
 - **D44. Make errors actionable.** State the problem and the recovery, without blame or internals. Unexpected failures may show a safe support reference, never stack traces or secrets.
 - **D45. Explain consequences in help text.** State constraints before submission, especially irreversible ones. Never repeat the label as its description.
 - **D46. Centralize formatting.** Locale-aware helpers for dates, plurals, units, exact money. Preserve identifier strings and business time semantics; never convert exact decimals to floats just to render.
-- **D47. Measure user-facing cost.** Project budgets, representative devices, data, networks. Record loading, responsiveness, layout stability, bundle impact; a fast dev machine is not mobile evidence.
-- **D48. Justify dependencies.** Apply architecture dependency criteria plus shipped bytes and accessibility behavior. Prefer existing primitives; a specialized accessible library can pay for itself by removing real complexity.
+- **D47. Measure user-facing cost.** Check loading, input delay, frame timing, layout stability and shipped size on a representative target. Trace missed frames to work on the UI or rendering thread before moving it.
+- **D48. Justify dependencies.** Weigh shipped bytes and accessibility alongside A15. An accessible primitive can remove substantial custom behavior.
 - **D49. Remove unnecessary work.** No request waterfalls, repeated context loads, oversized assets, unused imports. Split expensive features at useful boundaries; excessive chunking or lazy-loading critical content can hurt.
 
 ## Verify the rendered result
 
-For a material UI change open the affected route, exercise the primary action and the important recovery path, and inspect narrow and wide layouts, supported themes, keyboard navigation, zoom, long content, and console and network errors. Batch related visual checks, fix what you see, inspect again. Read the accessibility tree or a text snapshot first; screenshot only what pixels show (layout, alignment, contrast, imagery, motion).
+Exercise the task and recovery on a shipped target. Inspect accessibility names, roles and focus, and capture layout, contrast and motion. For platform defects record the failing configuration (OS, window, text scale or input) and check a working control.
 
-Baseline: [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/) unless the project requires stricter. Check rendered text contrast (4.5:1 normal, 3:1 qualifying large text), non-text UI contrast (3:1), text resize to 200%, reflow at 320 CSS px for vertical scrolling, visible unobscured keyboard focus, and pointer targets of at least 24 by 24 CSS px or an applicable exception. These are focused checks, not proof of conformance.
+On the web use [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/) unless the project requires stricter. Check rendered text contrast (4.5:1 normal, 3:1 qualifying large text), non-text UI contrast (3:1), text resize to 200%, reflow at 320 CSS px for vertical scrolling, visible unobscured keyboard focus, and pointer targets of at least 24 by 24 CSS px or an applicable exception. On native targets check the platform's text scaling, accessibility settings and target-size guidance.
 
-When polishing, classify each drift before fixing it: missing token, one-off that a shared component should replace, conceptual mismatch with comparable flows, or local defect; fix at the narrowest correct level. Triage in this order: broken or blocked tasks, misleading state, inaccessible paths; then missing loading, empty, error, and disabled states; then flow, hierarchy, and system drift; then visual and motion inconsistency; then code and asset cleanup. Do not perfect one corner while the rest sits below the same bar.
-
-Use existing accessibility and visual-regression tools, but a clean scan is not full accessibility. If the app cannot run, report the exact limitation and what was inspected; never claim a screenshot or interaction check that did not happen.
+Fix blocked tasks, misleading state and inaccessible paths across the flow before polishing one view. Then trace each inconsistency to its narrowest owner. A missing token, one-off component, mismatch between comparable flows and local defect call for different fixes. Use existing accessibility and visual checks. Report only captures inspected and interactions exercised. Identify missing evidence.

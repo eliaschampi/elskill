@@ -1,4 +1,4 @@
-"""Exercise the optional stack probe against projects with different SQL dialects."""
+"""Exercise manifest discovery and conditional reference hints."""
 
 import json
 import subprocess
@@ -79,3 +79,44 @@ class ProbeTests(unittest.TestCase):
         self.assertEqual(line.split()[1:], ["GEMINI.md", ".claude/rules"])
         control = self.probe({"package.json": "{}"})
         self.assertIn("instructions: none (A2: infer from precedent)", control.splitlines())
+
+    def test_ui_hint_requires_flutter_sdk_evidence(self):
+        for manifest, flutter in (
+            ("dependencies:\n  flutter:\n    sdk: flutter # SDK dependency\n", True),
+            ('environment:\n  sdk: ">=3.5.0 <4.0.0"\n', False),
+        ):
+            with self.subTest(manifest=manifest):
+                output = self.probe({"apps/editor/pubspec.yaml": manifest})
+                self.assertIn("./apps/editor/pubspec.yaml", output)
+                self.assertEqual("design.md" in output, flutter)
+
+    def test_cli_manifest_does_not_imply_server(self):
+        output = self.probe({"Cargo.toml": '[dependencies]\ntokio = "1"'})
+        self.assertIn("rust.md", output)
+        self.assertNotIn("backend.md", output)
+        for manifest in ("go.work", "go.mod"):
+            with self.subTest(manifest=manifest):
+                output = self.probe({manifest: "go 1.23\n"})
+                self.assertIn(f"manifests: ./{manifest}", output)
+                self.assertEqual("go test ./..." in output, manifest == "go.mod")
+
+    def test_monorepo_check_hints_name_each_working_directory(self):
+        output = self.probe({
+            "go.work": "go 1.23\nuse ./services/api",
+            "services/api/go.mod": "module example.org/api",
+            "src tauri/Cargo.toml": "[package]\nname='shell'",
+            "apps/ui/pubspec.yaml": "dependencies:\n  flutter:\n    sdk: flutter\n",
+            "apps/ui/test/widget_test.dart": "",
+            "tools/cli/pubspec.yaml": "name: cli\n",
+        })
+        for line in ("go (./services/api): go test ./...", "cargo (./src tauri): cargo fmt --check",
+                     "flutter (./apps/ui): flutter analyze, flutter test", "dart (./tools/cli): dart analyze"):
+            self.assertIn(line, output)
+        self.assertNotIn("\ngo: go test", output)
+        self.assertNotIn("dart test", output)
+
+    def test_unused_composer_manifests_do_not_displace_module_hints(self):
+        files = {f"archived/pkg-{n}/composer.json": "{}" for n in range(12)}
+        files["workers/z/go.mod"] = "module example.org/worker"
+        output = self.probe(files)
+        self.assertIn("./workers/z/go.mod", output)

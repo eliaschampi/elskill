@@ -1,4 +1,4 @@
 interface:
   display_name: "EL"
-  short_description: "Risk-scaled senior engineering for web software"
+  short_description: "Architecture and verification for services, tools and apps"
   default_prompt: "Use $el to classify the change, trace its owner, and deliver the smallest complete slice with evidence."

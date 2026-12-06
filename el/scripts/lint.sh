@@ -35,7 +35,8 @@ done
 grep -o 'references/[A-Za-z0-9._-]*\.md' "$skill" | sort -u | while read -r l; do
   [ -f "$dir/$l" ] || { printf 'FAIL dead link: %s\n' "$l"; exit 1; }
 done || fail=1
-grep -ho '\](\([A-Za-z0-9._-]*\.md\))' "$dir"/references/*.md 2>/dev/null | tr -d '()]' | sort -u | while read -r l; do
+# Check cross-reference files here. The package checker also resolves their heading IDs.
+grep -Eho '\]\([A-Za-z0-9._/-]+\.md(#[^)]*)?\)' "$dir"/references/*.md | sed 's/^](//;s/[#)].*$//' | sort -u | while read -r l; do
   [ -f "$dir/references/$l" ] || { printf 'FAIL dead cross-link: %s\n' "$l"; exit 1; }
 done || fail=1
 

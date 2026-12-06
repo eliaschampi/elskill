@@ -1,4 +1,4 @@
-# Rust, axum, SQLx
+# Rust types, tasks and service boundaries
 
 Resolve versions and features from `rust-toolchain.toml`, manifests, and lockfiles (axum, SQLx, and tokio APIs change between minor lines; read the installed crate or matching docs before using an unfamiliar signature). This describes responsibilities, not a scaffold to copy.
 
@@ -15,7 +15,7 @@ Resolve versions and features from `rust-toolchain.toml`, manifests, and lockfil
 - Validated newtypes for values with real invariants; enums for exclusive states. Private fields, validating constructors, checked overflow and conversions. Private fields alone do not make derived deserialization validate.
 - Route Serde input through `#[serde(try_from = "String")]` plus `TryFrom<String>` calling the parser, or a custom `Deserialize`. Never derive unrestricted `Deserialize` for an invariant-bearing wrapper. Storage decoding preserves the same invariant; use infallible `From` only when validity is already guaranteed. Test invalid input through deserialization, not just the parser. [Serde container attrs](https://serde.rs/container-attrs.html)
 - Separate domain models, persisted facts, and public representations only where responsibilities differ; no DTO conversions that rename identical data.
-- Accept dependencies at real I/O boundaries. A trait earns its place through a present test, security, or substitution need, not through one implementation or a mock.
+- Prefer safe Rust. Document the invariant an `unsafe` block relies on and which caller or type enforces it.
 - Borrowed inputs, owned values at task boundaries. Do not scatter `clone`, `Arc<Mutex<_>>`, or allocations to appease the compiler; identify ownership and lifetime first.
 - Inherit workspace lints; keep suppressions narrow and explained. Secrets never derive ordinary `Debug` or `Serialize`; redacted wrappers must preserve that through nested types.
 

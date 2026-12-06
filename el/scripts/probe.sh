@@ -8,11 +8,11 @@ case "$(pwd -P)" in
   /|"$(cd "$HOME" 2>/dev/null && pwd -P)") printf 'probe: skipped, cwd is home or root; pass a project dir: probe.sh PATH\n'; exit 0 ;;
 esac
 
-PRUNE='-name node_modules -o -name target -o -name .git -o -name dist -o -name build -o -name .svelte-kit -o -name vendor -o -name .next -o -name .venv'
+PRUNE='-name node_modules -o -name target -o -name .git -o -name dist -o -name build -o -name .dart_tool -o -name .svelte-kit -o -name vendor -o -name .next -o -name .venv'
 # Root inputs (./name) have no third path component. Sort them first before the cap.
 inputs=$(find . -maxdepth 3 \( $PRUNE \) -prune -o -type f \
-  \( -name Cargo.toml -o -name package.json -o -name composer.json -o -name pyproject.toml \
-     -o -name go.mod -o -name Gemfile -o -name schema.prisma \) -print 2>/dev/null | sort -t / -k 3,3 | head -12)
+  \( -name Cargo.toml -o -name package.json -o -name pyproject.toml \
+     -o -name go.mod -o -name go.work -o -name pubspec.yaml -o -name Gemfile -o -name schema.prisma \) -print 2>/dev/null | sort -t / -k 3,3 | head -12)
 list=$(printf '%s\n' "$inputs" | grep -v '/schema\.prisma$')
 
 # Match dependencies only within manifests of the relevant format.
@@ -24,7 +24,8 @@ contents() {
 has() { printf '%s\n' "$1" | grep -Eq "$2"; }
 rust=$(contents Cargo.toml)
 node=$(contents package.json)
-php=$(contents composer.json)
+dart=$(contents pubspec.yaml)
+flutter_sdk="^[[:space:]]*sdk:[[:space:]]*[\"']?flutter[\"']?([[:space:]]+#.*|[[:space:]]*)$"
 
 printf '# el probe: %s\n' "$(basename "$(pwd)")"
 
@@ -49,22 +50,34 @@ has "$list" '/Cargo\.toml$' && printf 'rust: %s\n' "$(for p in axum sqlx tokio s
 if has "$list" '/package\.json$'; then
   printf 'node: %s\n' "$(for p in @sveltejs/kit svelte react next vue nuxt astro solid-js kysely drizzle-orm prisma tailwindcss @renui/svelte typescript vitest playwright eslint biome; do has "$node" "\"$p\"" && printf '%s ' "$p"; done)"
 fi
-has "$list" '/composer\.json$' && printf 'php: %s\n' "$(for p in laravel/framework inertiajs; do has "$php" "$p" && printf '%s ' "$p"; done)"
 [ -f rust-toolchain.toml ] && printf 'toolchain: rust-toolchain.toml\n'
 
 # data and contract owners
 mig=$(find . -maxdepth 3 \( $PRUNE \) -prune -o -type d \( -name migrations -o -name migrate \) -print 2>/dev/null | head -3)
-for d in $mig; do printf 'migrations: %s (%s files)\n' "$d" "$(find "$d" -maxdepth 2 -type f 2>/dev/null | wc -l | tr -d ' ')"; done
+printf '%s\n' "$mig" | while IFS= read -r d; do
+  [ -d "$d" ] && printf 'migrations: %s (%s files)\n' "$d" "$(find "$d" -maxdepth 2 -type f 2>/dev/null | wc -l | tr -d ' ')"
+done
 [ -d .sqlx ] && printf 'sqlx: .sqlx offline metadata present (regenerate, never hand-edit)\n'
 ct=$(find . -maxdepth 3 \( $PRUNE \) -prune -o -type f \( -name 'openapi*.y*ml' -o -name 'openapi*.json' -o -name '*.proto' -o -name 'schema.graphql' \) -print 2>/dev/null | head -3 | tr '\n' ' ')
 [ -n "$ct" ] && printf 'contract: %s\n' "$ct"
 
 # check commands (names only; read, never run)
-for f in $(printf '%s\n' "$list" | grep package.json | head -3); do
+printf '%s\n' "$list" | grep '/package\.json$' | head -3 | while IFS= read -r f; do
   s=$(awk '/"scripts"[[:space:]]*:[[:space:]]*\{/{f=1;next} f&&/\}/{exit} f&&match($0,/"[^"]+"[[:space:]]*:/){k=substr($0,RSTART+1,RLENGTH-1);sub(/".*/,"",k);printf "%s ",k}' "$f" 2>/dev/null | cut -c1-160)
   [ -n "$s" ] && printf 'scripts %s: %s\n' "$f" "$s"
 done
-[ -f Cargo.toml ] && printf 'cargo: fmt --check, clippy -D warnings, test%s\n' "$([ -d .sqlx ] && printf ', sqlx prepare --check')"
+printf '%s\n' "$list" | while IFS= read -r f; do
+  dir=${f%/*}
+  where=''; [ "$dir" = . ] || where=" ($dir)"
+  case "$f" in
+    */Cargo.toml) printf 'cargo%s: cargo fmt --check, cargo clippy -- -D warnings, cargo test%s\n' "$where" "$([ -d "$dir/.sqlx" ] && printf ', cargo sqlx prepare --check')" ;;
+    */go.mod) printf 'go%s: go test ./...\n' "$where" ;;
+    */pubspec.yaml)
+      runner=dart
+      has "$(head -c 100000 "$f")" "$flutter_sdk" && runner=flutter
+      printf '%s%s: %s analyze%s\n' "$runner" "$where" "$runner" "$([ -d "$dir/test" ] && printf ', %s test' "$runner")" ;;
+  esac
+done
 jf=''; for f in justfile Justfile; do [ -z "$jf" ] && [ -f "$f" ] && jf=$f; done  # macOS is case-insensitive
 for f in $jf Makefile; do
   [ -f "$f" ] && printf '%s targets: %s\n' "$f" "$(grep -Eo '^[a-z][a-z0-9_-]*:' "$f" | tr -d ':' | head -12 | tr '\n' ' ')"
@@ -75,7 +88,8 @@ done
 # routing hint: references worth reading for this stack
 r=''
 add() { case " $r " in *" $1 "*) ;; *) r="$r $1" ;; esac; }
-has "$rust" 'axum|sqlx|tokio' && { add backend.md; add rust.md; }
+has "$list" '/Cargo\.toml$' && add rust.md
+has "$rust" 'axum|sqlx' && add backend.md
 # An explicit database driver, feature or provider is evidence of the dialect.
 if has "$node" '"(pg|postgres|@prisma/adapter-pg)"[[:space:]]*:' ||
    has "$rust" "^[[:space:]]*(postgres|tokio-postgres|sqlx-postgres)[[:space:]]*=|(^|\[|,)[[:space:]]*[\"'](postgres|sqlx/postgres)[\"']" ||
@@ -89,7 +103,7 @@ if has "$node" '"kysely"[[:space:]]*:'; then
   add backend.md
   has "$node" '"@sveltejs/kit"[[:space:]]*:' && add sveltekit-kysely.md
 fi
-has "$php" 'laravel/framework' && { add backend.md; add laravel.md; }
+has "$dart" "$flutter_sdk" && add design.md
 has "$node" '"svelte"' && { add design.md; add svelte.md; }
 has "$node" '"@renui/svelte"' && add renui.md
 has "$node" '"react"|"next"|"vue"|"nuxt"|"astro"|"solid-js"|"tailwindcss"' && add design.md

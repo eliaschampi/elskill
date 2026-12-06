@@ -49,7 +49,34 @@ def text_field(data, key):
 
 
 def prose(text):
-    return re.sub(r"(?ms)^```[^\n]*\n.*?^```[ \t]*$", "", text)
+    lines = []
+    fence = ""
+    for line in text.splitlines():
+        marker = re.match(r"^ {0,3}(`{3,}|~{3,})(.*)$", line)
+        if fence:
+            if marker and marker[1].startswith(fence) and not marker[2].strip():
+                fence = ""
+        elif marker:
+            fence = marker[1]
+        else:
+            lines.append(line)
+    return "\n".join(lines)
+
+
+def heading_ids(body):
+    """Local links use ATX headings, with GitHub-style suffixes for duplicate IDs."""
+    anchors = set()
+    for heading in re.findall(r"^ {0,3}#{1,6}[ \t]+(.+)$", body, re.M):
+        title = re.sub(r"[ \t]+#+[ \t]*$", "", heading).strip()
+        title = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", title)
+        slug = re.sub(r"[^\w -]", "", title.lower()).replace(" ", "-")
+        anchor = slug
+        suffix = 0
+        while anchor in anchors:
+            suffix += 1
+            anchor = f"{slug}-{suffix}"
+        anchors.add(anchor)
+    return anchors
 
 
 def rule_sequence_errors(definitions, readme):
@@ -94,8 +121,9 @@ def check(root):
     graph = {p: set() for p in documents}
     definitions = Counter()
     mentions = set()
-    for path, text in documents.items():
-        body = prose(text)
+    bodies = {path: prose(text) for path, text in documents.items()}
+    anchors = {path: heading_ids(body) for path, body in bodies.items()}
+    for path, body in bodies.items():
         definitions.update(re.findall(r"\*\*([ABD]\d+)\.", body))
         mentions.update(re.findall(r"\b[ABD]\d+\b", body))
         for target in re.findall(r"\[[^\]\n]*\]\(([^)\n]+)\)", body):
@@ -105,15 +133,17 @@ def check(root):
             except ValueError:
                 errors.append(f"{path.relative_to(root)}: invalid link {target}")
                 continue
-            if parsed.scheme or parsed.netloc or not parsed.path:
+            if parsed.scheme or parsed.netloc:
                 continue
             link_path = Path(unquote(parsed.path))
-            linked = (path.parent / link_path).resolve()
+            linked = (path.parent / link_path).resolve() if parsed.path else path
             if link_path.is_absolute() or not linked.is_relative_to(root):
                 errors.append(f"{path.relative_to(root)}: nonportable link {target}")
             elif not linked.exists():
                 errors.append(f"{path.relative_to(root)}: missing link {target}")
             elif linked in documents:
+                if parsed.fragment and unquote(parsed.fragment) not in anchors[linked]:
+                    errors.append(f"{path.relative_to(root)}: missing heading {target}")
                 graph[path].add(linked)
     for rule, count in definitions.items():
         if count != 1:
