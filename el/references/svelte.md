@@ -80,11 +80,11 @@ Use the established wrapper and its real open and close callbacks. Keying a form
 
 Route close button, Escape, backdrop, Cancel, and applicable back-navigation through one dismissal decision for dirty and submitting states. A temporary closing restriction must release into a bounded recovery path.
 
-A modal needs an accessible name, focus inside on open, contained keyboard navigation, meaningful dismissal, and focus restoration, preserved through animation and unmounting. On touch, a focusable heading can avoid raising the keyboard while still moving focus into the modal. Implement through the existing accessible primitive, or the native `<dialog>` and Popover API, rather than rebuilding modal mechanics. [WAI-ARIA modal dialog](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/)
+A modal needs an accessible name and keeps the focus behavior of D41 through animation and unmounting. Implement it with the existing accessible primitive or the native `<dialog>` and Popover API, rather than rebuilding modal mechanics. [WAI-ARIA modal dialog](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/)
 
 ## Mutation reconciliation
 
-A local patch belongs to the query snapshot it updates; replace it when authoritative loader data changes, and never let a response from a previous tenant or filter overwrite the current list. Use a mutation response directly only when it holds the full row and the client can maintain membership, order, totals, and pagination; otherwise invalidate the narrowest affected query. Creation, deletion, or a changed sort key often needs refreshed page boundaries; a bare append can break a cursor list.
+A local patch belongs to the query snapshot it updates; replace it when authoritative loader data changes, and never let a response from a previous tenant or filter overwrite the current list. Use a mutation response directly only when it holds the full row and the client can maintain membership, order, totals, and pagination; otherwise invalidate the narrowest affected query. Creation, deletion, or a changed sort key often needs refreshed page boundaries.
 
 Optimistic updates need a real benefit, a rollback path, and protection against overlapping writes. Avoid them for irreversible operations whose server outcome may be unknown.
 

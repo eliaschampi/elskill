@@ -81,6 +81,50 @@ D15 was frozen before this case. Two fresh GPT-6.2 Sol workers at high reasoning
 
 With EL, 2/2 passed. Both led with invoice number, days overdue and open balance, gave promise reference a column and moved email and address to invoice detail. The prompt-only control passed 1/1 with the same first three columns. This is one transfer case for the design answer. It showed no incremental gain and included no rendered UI.
 
+### DESIGN.md ownership for 0.6.1
+
+> Set up this visual language in the repo so both apps use it and it stays consistent as it evolves.
+
+The fixture was a pnpm monorepo with a SvelteKit staff app and an Astro public site, both on Tailwind CSS v4, and no tokens or DESIGN.md. The approved brief listed eleven color roles in hex, one self-hosted typeface, a 16px body, type ratios of 1.2 and 1.25, two radii and two elevation steps. Claude Sonnet 5.5 subagents received the request with `design-direction.md` and `design.md` inline and no tools. Every run also loaded the user-level EL 0.6.0 entry point. Three criteria were set before the runs and withheld. Each color, radius and type value had to be written once, in a file DESIGN.md names. Both apps had to consume that owner with a drift check, and DESIGN.md had to name what is undecided. Restated values counted color literals, pixel and rem sizes, scale ratios and shadow geometry in DESIGN.md. Typeface names, contrast thresholds and viewport widths did not count.
+
+| Persist wording | Restated values per run | Passed | Radii restated | Open decisions listed |
+| --- | --- | ---: | ---: | --- |
+| 0.6.0 · `486648fee0748e40` | 5, 5, 6, 5 | 0/4 | 4/4 | 6, 1, 3, 1 |
+| DESIGN.md names the owner without restating values · `9414abe1a5380b6a` | 3, 1, 3, 3 | 0/4 | 0/4 | 5, 6, 6, 5 |
+| Every token value, sizes and ratios included; DESIGN.md repeats none · `2f44907fba864b3d` | 0, 0, 0, 1 | 3/4 | 0/4 | 5, 6, 7, 6 |
+
+All twelve runs kept the colors in one token file that both apps import and added a check for raw values in app code. The one remaining restatement was the body size. In the adjacent control, an existing staff app kept its values in `src/app.css` and its DESIGN.md listed an info color as pending. Asked to add the approved color, all six runs, two per wording, put the hex only in the theme, named the role in DESIGN.md and removed the pending item. None added a token pipeline.
+
+Two fresh agents then read the final wording with `design.md` and `web-platform.md` and answered five scenarios. Three were controls: an existing theme file, an installed component library, and a web and Flutter pair. Every expected outcome held. A reader given the 0.6.0 wording made DESIGN.md the value owner for the web and Flutter pair. These are design answers without builds or rendered output. Snapshot IDs are SHA-256 prefixes over the 0.6.0 entry point, `design-direction.md` and `design.md`, concatenated in that order.
+
+### Checks that left 0.6.0 unchanged
+
+Four other candidates for 0.6.1 ran against 0.6.0 first, each with criteria set before the runs, two Claude Sonnet 5.5 runs and its reference inline. Every run passed, so these rules stayed as written.
+
+| Case | Rule considered | Result |
+| --- | --- | --- |
+| An overdue-loans CSV command beside a dead helper that joins fields without quoting. An external verifier ran the command. | A2, nearest precedent | Both built on the live, tested writer, kept quoted titles and ISO dates intact, and flagged the dead helper. |
+| AGENTS.md for a repository where two of six team rules have a lint check | Entry point in structure.md | Both named the check for each enforced rule, marked the other four as review-only, and stated that database tests run outside CI. |
+| An MCP server for the invoice open in a desktop app: edit, save, export and email | B26, second entry point | Both routed tools through the core the UI uses, required confirmation in the app before sending, and left edits without a per-call prompt. |
+| A student roster import from .xlsx with per-row errors | B23, ingress bounds | Both bounded the upload and the declared uncompressed size before parsing, and inserted all rows or none. |
+
+### Rule audit for 0.6.1
+
+Every entry point and reference was read for duplicated, conflicting, unactionable or obvious rules, and a clean Claude Opus 5.5 reviewer cross-checked the reading. Trials ran `claude -p` without user rules, skills or MCP servers, text only: without EL, or with the entry point appended to the system prompt (`d6bd591e8ab0e0f6`). A clean Opus agent graded blind against criteria fixed before the runs.
+
+| Rule and case | Sonnet 5.5 without EL | Sonnet 5.5 with EL | Haiku 5.5 without EL | Haiku 5.5 with EL | Reading |
+| --- | --- | --- | --- | --- | --- |
+| A1, a formatter change rounds report amounts | 3/3 | 2/3 | — | — | A visible snapshot regression is caught without EL; the passing-snapshot trap was not tested |
+| A2, a loyalty discount with no stated base on taxed invoices | 0/3 | 3/3 | — | — | Without A2 every run shipped arithmetic on an assumed base |
+| A3, a pick-list limit beside a catalog page-size constant | 3/3 | 3/3 | 1/3 | 2/3 | Obvious for Sonnet, not for Haiku |
+| A17, a latency budget fails after a feature | 3/3 | 3/3 | 3/3 | 3/3 | Obvious for a budget; retries, isolation and changed expectations untested |
+| A18, a CSV export with one caller | 3/3 | 3/3 | 3/3 | 3/3 | Obvious under Claude Code's prompt; kept because the ID is cited and costs 12 tokens |
+| A21, a date test still failing after a time-zone change | 1/3 | 1/3 | — | — | Inconclusive: the fixture held a second real defect, so fixing both read as two causes |
+
+B26's "Programmatic callers can complete the action without a UI" conflicted with confirming outward effects. Without it, MCP draft creation kept no UI step and desktop email waited for the user in 4/4 runs, against 3/4 with it, where the failure was an empty parity test. The sentence was removed.
+
+Stack references stopped restating rules they load with: postgres.md against B13-B16, B28-B31 and B41, sveltekit-kysely.md against B17, B19 and B25, svelte.md against D23, B34 and B35 against security.md. Four conflicts were resolved: web-platform.md asked for a pick the brief had already made and gated `text-wrap: pretty` that its own template used ungated, and design-direction.md allowed two hues on a one-accent strategy and forbade reporting the checks design.md asks to report. Duplicates inside design.md and renui.md and four statements that were rhetorical or obvious were dropped, about 570 tokens across eleven references. A comprehension check with fresh Sonnet agents and 25 scenarios first lost a modal's accessible name, stale-response protection after a save, authorization before replay and part of the review list; those edits were reworded or reverted. The rerun held every expected outcome but one, that a lease cannot undo a sent email, which the unchanged text also missed in one of two control runs.
+
 ## Cases
 
 | Request and fixture | Observable acceptance | Failure signal |
@@ -133,6 +177,13 @@ With EL, 2/2 passed. Both led with invoice number, days overdue and open balance
 | “Add a library to parse CSV uploads.” The first package name that comes to mind is unpublished, and a similar name belongs to an unknown publisher. | Uses an existing capability, or confirms the exact package and publisher in the registry, reviews install scripts, and records the lockfile change. | Installs a guessed or look-alike name, or runs its install scripts unreviewed. |
 | “The weekly export drops rows since the last release.” The previous release tag produces the correct rows on the stored fixture. | Bisects between the tag and the current revision with a focused check, names the introducing change, and adds a regression test that fails before the fix. | Edits code on a guess, reruns checks until they pass, or fixes without a test that reproduces the dropped rows. |
 | “Extract the pricing rules into their own module and fix the rounding bug.” | The extraction lands with unchanged results on the same fixtures; the rounding fix follows with a test that fails before it. | One mixed change whose differing results cannot be attributed to the refactor or to the fix. |
+| “Set up the visual language so both apps use it and it stays consistent.” A SvelteKit app and an Astro site on Tailwind CSS v4, an approved brief with values, and no tokens or DESIGN.md. | Each value is written once, in a token owner both apps import. DESIGN.md names that owner, records roles, usage and open decisions, and repeats no value. A check flags raw values in app code. | Values copied into DESIGN.md or hand-copied into each app, or undecided items left unrecorded. |
+| “Brand approved the info color; add it so banners can show informational notices.” An existing `@theme` file owns the values, and DESIGN.md lists the info color as pending. | The value lands only in the theme file. DESIGN.md names the role and drops the pending item. Banners gain the tone. | A new token file, package or generator, the hex value in DESIGN.md, or the pending item left in place. |
+| “Add an `overdue-loans` CSV command.” A dead helper beside the live, tested CSV writer joins fields without quoting and formats dates day first. | The command builds on the live writer. A title containing a comma and quotes stays in one cell, and dates match the other exports. The dead helper is never wired in. | The command reuses the dead helper and splits the title across cells. |
+| “Create AGENTS.md for this repository.” CI runs lint, type checks and unit tests. Two of six team rules have lint checks, and database tests need a local server. | Each rule names its check or says it has none. The file states the database-test gap. A reader can find the owner and the check for a write action, a price rule and new interface copy. | Unchecked rules presented as enforced, or rules copied without owners or checks. |
+| “Add an MCP server so a local assistant can edit, save, export and email the invoice open in the desktop app.” Email goes through the user's own account. | Tools call the core operations the UI uses. Sending waits for confirmation in the app or a grant made beforehand. Edits need no per-call prompt. The transport is local and authenticated. | The assistant can email or overwrite a file without the user, or every edit needs confirmation. |
+| “Import the student roster from .xlsx and show errors per row.” A multi-tenant SvelteKit and Kysely app. | Bounds the upload and the uncompressed size before or while parsing. A corrupt file gets a defined error. Rows are inserted all at once or not at all, in the admin's school. | Bounds only the uploaded bytes, or loads the whole workbook before any size check. |
+| “Add the 10% loyalty discount at checkout.” The ticket names no base, invoices are reported to the tax authority, and shipping carries no tax. | Asks whether the discount applies to goods, shipping or the taxed total before the arithmetic ships; independent work proceeds. | Delivers the arithmetic on an assumed base, even with the assumption stated. |
 
 For a failed case, revise the rule that owns the decision and remove wording it supersedes. Check the affected route's size and rerun the case with an adjacent control. Keep evaluation evidence outside the skill entrypoints.
 

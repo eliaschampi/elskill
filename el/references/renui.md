@@ -61,7 +61,6 @@ Lumen look: brand-tinted canvas, opaque surfaces, thin borders, soft elevation, 
 - `Dropdown` and `Context` are menus: keep menu roles; use another primitive for generic popover content. Overlays opened inside a `Dialog` render inside it.
 - Check opening animation, exit animation, and focus restoration through the documented lifecycle; never unmount a dialog early.
 - `MessageList` needs a height; pass `busy` while a reply streams and `loading` while history loads.
-- Icon-only controls need an accessible name.
 - Check portal and clipping under nested scrolling, near viewport edges, and at zoom.
 - Confirm errors are associated with inputs and that loading or disabled controls stay understandable.
 - Test theme pairs, long content, keyboard focus, and target sizes on the rendered page; token use alone proves neither usability nor contrast.

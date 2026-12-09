@@ -9,8 +9,6 @@ A route coordinates HTTP, authentication, parsing, and the framework response. A
 - Authorize every sensitive `load`, action, and endpoint. A parent layout check or client capability does not secure a direct action request.
 - Reuse the project's request parser and domain vocabulary. Bound form data and query parameters; keep original drafts when returning validation errors.
 - Put dependent writes in a Kysely transaction and pass its executor to every participating operation; the root database object inside the callback escapes the transaction.
-- Revalidate mutable authorization facts inside the protected mutation boundary when concurrent change matters.
-- Inspect affected rows by the operation contract. Map SQLSTATE and constraint names; unexpected errors stay internal.
 - Keep credentials, database handles, and private projections out of returned page data. Use server-only modules and the framework's serialization boundary.
 
 ## Data and UI integration
@@ -30,7 +28,7 @@ On `@sveltejs/kit` 3.x (version floor, config location, and `#lib` are in svelte
 - Cookies: `path` defaults to `'/'` instead of the request path; names must be ASCII.
 - Server-only means any `server` filename segment or directory outside `src/routes` and `static`, not only `src/lib/server`.
 - `redirect()` to an external URL needs `{ external: true }` or an origin list; a 204 response has no body; `json()` and `text()` are deprecated for `Response.json()` and `new Response()`.
-- Remote functions stay experimental. Inside a `query`, `event.url`, `event.params`, and `event.route` throw: pass values as arguments.
+- Inside a remote `query`, `event.url`, `event.params`, and `event.route` throw: pass values as arguments.
 - First-party adapters require Kit 3: Vercel drops the edge runtime, and Cloudflare APIs come from `cloudflare:workers`, not `platform`.
 
 ## Verification

@@ -1,6 +1,6 @@
 # Read models: reports, dashboards, activity
 
-For a screen that reads more than it writes: a report, a chart, a dashboard, a period summary, an export, an activity or audit view. Integrity stays in backend.md (B6, B7, B40-B43) and screen rules in design.md (D10, D13-D15); this file is how they combine. A system that records more than it can show has an unfinished read side.
+For a screen that reads more than it writes: a report, a chart, a dashboard, a period summary, an export, an activity or audit view. Integrity stays in backend.md (B6, B7, B40-B43) and screen rules in design.md (D10, D13-D15); this file is how they combine.
 
 ## Decide before building
 

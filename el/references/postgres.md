@@ -23,7 +23,7 @@ For schema, SQL, tenancy, migrations, durable jobs. Keep the project's naming an
 | Aggregate or cross-row condition | Shared guard lock or serializable transaction | Every conflicting writer must participate |
 | Multi-row rule valid only at commit | Deferred constraint trigger plus concurrency strategy | Deferral alone does not stop write skew |
 
-Put the rule and its concurrency rationale beside the schema owner. Map SQLSTATE and constraint names, never error text.
+Put the rule and its concurrency rationale beside the schema owner.
 
 ## Modern features (verify version)
 
@@ -60,32 +60,22 @@ Write down the invariant, the rows or predicate, the isolation level, and every 
 - At READ COMMITTED each statement has its own snapshot. Lock a stable shared guard row first, then read dependent facts in a later statement so a completed wait is followed by fresh committed facts.
 - A row lock does not lock a predicate or joined rows. Protect changes to memberships, roles, grants, and scope if authorization depends on them.
 - At REPEATABLE READ a later statement does not refresh the snapshot; do not apply a READ COMMITTED recipe there.
-- Serializable may reject a transaction: retry the entire decision-and-write sequence, only when replay is safe.
-- Lock in a consistent order with bounded waits. A deadlock or timeout is not evidence that no earlier external effect happened.
 
 For "at least one owner remains": lock the shared tenant or guard row before relevant mutations so writers share a serialization point. A deferred trigger can validate final state but must cover role changes, membership changes, deletion, and transfers. An advisory lock helps only if every path takes the same scoped lock with correct snapshot semantics. Test the losing transaction and the final durable state. [Isolation](https://www.postgresql.org/docs/current/transaction-iso.html)
 
 ## Idempotency and counters
 
-An idempotency record owns operation scope, key, normalized request identity, and durable result. Compare semantic content or a stable fingerprint; raw JSON byte order is not identity.
+For B16, compare semantic content or a stable fingerprint; raw JSON byte order is not identity. Authorize before replaying, serialize attempts through the aggregate lock or a scoped reservation, and store the result in the transaction that applies the effect. If uniqueness races, read the winner without aborting (PostgreSQL 19 `ON CONFLICT ... DO SELECT`), or recover in a fresh transaction or savepoint first (a failed transaction accepts no ordinary queries). Define pending attempts and crash recovery; test retries after a lost response.
 
-1. Authorize the operation and tenant.
-2. Serialize attempts via the aggregate lock, a scoped reservation, or another proven mechanism.
-3. If a committed record exists, compare intent and replay its documented result; different intent conflicts.
-4. Otherwise apply the effect and store the result atomically.
-5. If uniqueness races, read the winner without aborting (PostgreSQL 19 `ON CONFLICT ... DO SELECT`), or recover in a fresh transaction or savepoint first (a failed transaction accepts no ordinary queries).
-
-Define pending attempts, crash recovery, retention, and ambiguous-response behavior. Replays still need current access checks. Test retries after a lost response.
-
-Business numbering: `UPDATE ... SET last_number = last_number + 1 ... RETURNING` inside the document transaction gives rollback-aware allocation; plain sequences are cheaper and allow gaps. Choose by requirement and measured contention.
+For B15, `UPDATE ... SET last_number = last_number + 1 ... RETURNING` inside the document transaction allocates a number that rolls back with it.
 
 ## Durable jobs and external outcomes
 
-Enqueue in the transaction that establishes the business fact. Claim a bounded batch in a short transaction (`FOR UPDATE SKIP LOCKED`), set a fresh lease token and expiry, commit before I/O.
+For B28, claim a bounded batch in a short transaction (`FOR UPDATE SKIP LOCKED`), set a fresh lease token and expiry, commit before I/O.
 
 Every renewal, completion, and business-result write verifies the current token and an unexpired lease using database time. After expiry the worker must reclaim through the protocol; updating a timestamp cannot resurrect ownership. A stale worker writes nothing.
 
-Fencing protects database updates, not a provider already contacted. Use provider idempotency keys, immutable outbound artifacts, and reconciliation. Delivery is at least once; never claim exactly once across unrelated systems. Bound attempts, backoff, and job age; keep an operational recovery path.
+Fencing protects database updates, not a provider already contacted.
 
 A privileged cross-tenant claim function exposes only the intended operation: dedicated trusted schema, fixed safe `search_path`, qualified references, owner and schema unwritable by untrusted roles, default `PUBLIC` execute revoked and the intended grant made in the creating transaction, no dynamic SQL, minimal returned data. [Security-definer functions](https://www.postgresql.org/docs/current/sql-createfunction.html)
 
@@ -93,7 +83,7 @@ A privileged cross-tenant claim function exposes only the intended operation: de
 
 Filter and page parent rows before hydrating details; use batches, joins, or bounded aggregates, not per-row round trips. Inspect representative plans. `EXPLAIN ANALYZE` executes the statement; use a safe environment for writes or expensive queries.
 
-Keyset pagination needs a deterministic order and a unique tie-breaker. For descending order match cursor comparisons to direction; specify null handling and collation. Bind the cursor to filter and sort semantics, cap limits, reject malformed input, and fetch one extra row to detect continuation. Concurrent edits can still move rows between pages; document the consistency contract if users need a stable export.
+For keyset pagination (B41), match cursor comparisons to sort direction, specify null handling and collation, reject malformed cursors, and fetch one extra row to detect continuation. Concurrent edits can still move rows between pages; document the consistency contract if users need a stable export.
 
 Index real filter and sort paths. Partial indexes suit selective active or pending subsets; weigh update cost and production cardinality. Stored projections and materialized views need a freshness and repair strategy.
 

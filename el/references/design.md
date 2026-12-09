@@ -39,7 +39,7 @@ Inspect the target and a working neighbor with real content, device and network 
 - **D2. Extend the design system.** Prefer its public components, utilities, semantic tokens; no competing kit for one screen.
 - **D3. Respect public styling boundaries.** Use public variants and theme inputs. Extend the owner for a missing capability. Never target private selectors or widget internals.
 - **D4. Make color meaningful.** Pair status color with text or shape; use semantic foreground/background pairs. Brand color never redefines success, danger, or other feedback.
-- **D5. One icon language.** The installed set, consistent stroke and size, narrow imports. Hide decorative icons from assistive tech; controls still need names.
+- **D5. One icon language.** The installed set, consistent stroke and size, narrow imports. Hide decorative icons from assistive tech.
 - **D6. Respect the authority boundary.** The server authorizes and validates writes. Client checks use native constraints or shared validation. Render server-owned figures, status, periods and permissions from typed facts. For a provisional preview, reuse the pure calculation locally when all inputs are available. For private or changing server facts, coalesce requests and discard stale replies. Client-only calculations stay local.
 - **D7. Reuse state owners.** Contract types, transport, notifications, navigation, formatting, brand, and session each have an existing home. Locale, currency, and time zone come from product context.
 - **D8. Ship working affordances.** Every visible action performs its promised task. No decorative controls, fabricated metrics, invented testimonials, or empty future routes.
@@ -88,7 +88,7 @@ Inspect the target and a working neighbor with real content, device and network 
 
 - **D39. Native semantics first.** Links navigate, buttons act, labels identify inputs, headings describe structure, tables expose headers. ARIA supplements correct behavior; it does not repair a clickable generic element.
 - **D40. Name controls accessibly.** Associate help and error text, label icon-only actions, useful image alternatives. Convey state beyond color; announce important async changes without repetition.
-- **D41. Verify focus.** Every action works by keyboard with visible focus. Focus enters a dialog, stays inside a modal, returns sensibly on close. Pick an initial target suited to every input device (a heading can avoid raising the mobile keyboard). Honor standard dismissal except a justified, bounded critical operation.
+- **D41. Verify focus.** Every action works by keyboard with visible focus. Focus enters a dialog, stays inside a modal, returns sensibly on close. Pick an initial target suited to every input device (a heading can avoid raising the mobile keyboard).
 - **D42. Preserve interaction semantics.** No controls nested inside a clickable card. Menu roles only for real menus. Keyboard alternatives for pointer-only gestures.
 - **D43. Write in the product's language.** Concrete verbs and objects, consistent domain terms, direct consequences. Product copy follows the product's locale.
 - **D44. Make errors actionable.** State the problem and the recovery, without blame or internals. Unexpected failures may show a safe support reference, never stack traces or secrets.

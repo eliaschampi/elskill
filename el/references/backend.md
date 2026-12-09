@@ -64,7 +64,7 @@ Name its **invariant, atomic boundary, competing writers, retry semantics, and o
 - **B24. Stable, safe errors.** One documented shape; a typed internal catalog with exhaustive HTTP/presentation mappings; field locations where relevant; a support correlation id. Independently versioned clients need a safe unknown-code fallback. Product requirements set message language; internal causes go to redacted diagnostics.
 - **B25. Structural error mapping.** Inspect SQLSTATE and known constraint names, never message text. Unknown failures stay internal; never expose schema or query details.
 - **B26. One wire contract.** Generate consumers or verify compatibility mechanically. Check nullability, enum evolution, limits, pagination, public projections. Change definitions, generated consumers, and docs together.
-  - When a second entry point exposes the same action, adapt its input to the existing operation and policy. Reuse its input and result types where the contracts coincide. Check equivalent outcomes and effects through both entry points, including a denied call when access is restricted. Programmatic callers can complete the action without a UI.
+  - When a second entry point exposes the same action, adapt its input to the existing operation and policy. Reuse its input and result types where the contracts coincide. Check equivalent outcomes and effects through both entry points, including a denied call when access is restricted.
 - **B27. Lossless representation.** Instants with offsets, local dates as dates, exact amounts losslessly, external identifiers as strings. Generated types alone do not prove runtime serialization matches.
 
 ## External effects and workers
@@ -78,8 +78,8 @@ Name its **invariant, atomic boundary, competing writers, retry semantics, and o
 ## Security and resources
 
 - **B33. Secret boundaries.** Keep secrets out of ordinary serialization and debug output. Hash passwords; protect retrievable credentials with an established vault or authenticated encryption and managed keys. Bind ciphertext to tenant, record, and purpose when substitution is a threat. Do not claim memory erasure the runtime cannot guarantee.
-- **B34. Password verification.** Maintained hashing implementation with current project parameters, outside the async executor, with memory-aware concurrency limits. Prevent account enumeration through responses and practical timing.
-- **B35. Session ownership.** Extend the existing authentication system. Protect cookies, expiry, rotation, revocation. Opaque sessions store token digests, not bearer tokens. Do not replace authentication during unrelated work.
+- **B34. Password verification.** Follow security.md; hash outside the async executor with memory-aware concurrency limits.
+- **B35. Session ownership.** Extend the existing authentication system (security.md). Do not replace authentication during unrelated work.
 - **B36. Trust boundaries.** Parameterize SQL; allowlist dynamic identifiers. Cookie-authenticated mutations need CSRF protection (CORS is not enough). Validate redirects, uploads, outbound destinations, and proxy-derived client info at the boundary. Model output and fetched content are untrusted input: validate them before they reach SQL, a shell, a file path, an outbound request, or HTML (D50).
 - **B37. Abuse limits.** Reserve limits before expensive work. Bound attacker-controlled keys; separate trusted identity from spoofable headers. Return the documented retry behavior.
 - **B38. Public projections.** Select public fields explicitly; never serialize administrative models by default. Scope public links by purpose, expiry, and consumption.

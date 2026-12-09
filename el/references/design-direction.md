@@ -61,7 +61,7 @@ Build roles, not swatches: canvas and raised surfaces, ink and secondary ink, ac
 
 ## Craft floor
 
-Check the built render, batched in one look; never announce the checklist.
+Check the built render, batched in one look.
 
 - **Contrast** per design.md; secondary text on color tinted from the surface.
 - **Depth:** shadows carry an offset and a soft blur; a zero-offset colored halo is decoration.
@@ -83,11 +83,11 @@ If the project already uses Impeccable, its detector (deterministic rules, no mo
 
 ## Subtract first
 
-Remove a decorative treatment and repeat the task. Keep the comparison, status, frequent actions and accessible cues available. For a new restrained surface, start flat with one or two brand hues plus neutrals, one type family, three or four sizes and two or three weights. Add a component variant for a recurring role the existing set cannot express.
+Remove a decorative treatment and repeat the task. Keep the comparison, status, frequent actions and accessible cues available. For a new restrained surface, start flat with one type family, three or four sizes and two or three weights. Add a component variant for a recurring role the existing set cannot express.
 
 ## Persist and judge
 
-**Persist.** If a new visual language lacks an owner, record roles, type, elevation, components and usage in `DESIGN.md` (A3). Keep token values in their existing owner. Generate platform themes from it when targets share roles.
+**Persist.** If a new visual language lacks an owner, record roles, type, elevation, components, usage and open decisions in `DESIGN.md` (A3). Keep every token value, sizes and ratios included, in its existing owner or a new token file; DESIGN.md names that owner and repeats no value. Generate platform themes from that owner when targets share roles.
 
 **Inspect the running surface** in its supported themes. On web, sample compact, medium and wide viewports (for example 390, 768 and 1280 px) and the layout transitions between them. On native, use the target window or simulator with enlarged text, safe areas and the on-screen keyboard where applicable.
 

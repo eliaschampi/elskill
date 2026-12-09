@@ -81,7 +81,7 @@ Measure current latency, query count, memory, or shipped bytes before setting a 
 
 ## Document ownership
 
-Reuse equivalent files; create only what the task needs. The goal is discoverable decisions, not a mandatory document set.
+Reuse equivalent files; create only what the task needs.
 
 | Information | Common owner | Keep out |
 | --- | --- | --- |
