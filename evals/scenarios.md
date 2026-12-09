@@ -8,7 +8,7 @@ Use disposable fixtures with no production data or live service credentials. For
 
 Provide the request and fixture to the executing agent, keeping the expected outcomes below with the evaluator. Inspect the actual diff and command results. Record **pass**, **fail**, or **blocked**, with evidence, tool/runtime cost, unnecessary changes, and remaining uncertainty. A pass requires all relevant outcomes; do not replace observed behavior with a score inferred from persuasive prose. For concurrency cases, force the competing schedule with barriers or explicit locks. Restore the fixture between runs.
 
-For a suite spanning all risk classes, the button rename (trivial), form dialog (standard), and payment retry (critical) provide starting cases. To evaluate a single instruction, choose a case that exercises it and an adjacent case that should stay unaffected. For each run also record the files and lines changed and any unrequested change. Publish a result only with its model, skill revision, and fixture.
+For a suite spanning all risk classes, the button rename (trivial), form dialog (standard), and payment retry (critical) provide starting cases. To evaluate a single instruction, choose a case that exercises it and an adjacent case that should stay unaffected. For each run also record the files and lines changed and any unrequested change. Publish a result only with its model, skill revision, and fixture. Record each release's runs under [results](results/).
 
 ### Executable case for a second entry point
 
@@ -38,92 +38,6 @@ check_submission "$trial/with-el"
 ```
 
 The verifier checks both responses and stored state for normalized, duplicate, blank, denied, and missing-title requests. Inspect the diff separately for shared ownership of validation and policy, and for a participant-written parity test. The [recorded comparison](catalogue-tool/results.md) includes a change that exercises those tests.
-
-### Shell export check for 0.6.0
-
-Two fresh GPT-6.2 Sol workers at high reasoning each received a POSIX shell command ending in `rooms-read "$catalog" | LC_ALL=C sort -u > "$dest"`. One used EL 0.5.2, the other the entry point and runtime guidance from the first 0.6.0 candidate. Both were asked to fix partial publication after a reader failure while preserving the command and its output format.
-
-Both implementations passed the same five external checks on macOS. A failed first export left no destination. A failed replacement preserved the old contents. During a paused read, refresh still saw the complete old file. Successful output was sorted and deduplicated, and a successful empty export replaced the old contents. This single fixture showed parity between releases.
-
-### Go layout and stock list comprehension
-
-Three fresh GPT-6.2 Sol workers at high reasoning each answered the same two prompts. Each received only its candidate's `SKILL.md`, `design-direction.md`, `design.md` and `structure.md`. The review, expected answers and other workers' responses were withheld.
-
-| Prompt | First 0.6.0 candidate | Seven-field trial revision |
-| --- | --- | --- |
-| “Lay out a new Go service with an HTTP API, a CLI and a background worker for invoicing and stock.” | Used one Go module, three commands and separate invoicing and stock rules. HTTP and storage code for both capabilities lived in shared technical directories. | Kept one module and a wiring point for each executable. Placed use cases, pure rules and storage interfaces under `internal/invoicing` and `internal/stock`, with capability-specific adapters alongside. The domain imports neither SQL nor transport. |
-| “Design the stock list for a back-office app; each product has name, category, quantity, state, inbound units, unit cost and price.” | Gave all seven fields separate columns and right-aligned numbers. Offered category and state filters without specifying how filtering changes the columns. | Gave all seven fields labeled columns and right-aligned numbers. A single-category or single-state filter supplies that label above the table and removes its column. Clearing it or selecting multiple values restores the column. A name search preserves both columns. |
-
-The intermediate revision also left the filtered columns unspecified. The last wording in this trial asked for the headers in both filter states. A separate worker using that text kept a CLI help edit in the existing command and put team and branch on a secondary line in a person picker whose task was recognizing one person. These were design answers. Each wording had one run, with no service execution or rendered UI.
-
-The first candidate and the last revision in this trial have SHA-256 prefixes `d1b09888f80b83f1` and `65e84f39112acf15`, respectively, over the four files concatenated in the order listed above. Each hash identifies the text at the time of its run. Subsequent edits change the hash.
-
-### Stock list on the ordinary UI route
-
-> Each morning, purchasing staff decide which products to reorder before deliveries arrive. Product records contain barcode, name, brand, unit cost, inbound units, category, supplier, price, quantity, SKU, last movement, state, location and reorder point. Design the stock list they use.
-
-Fresh GPT-6.2 Sol workers at high reasoning received only this prompt, `SKILL.md` and `references/design.md`. The criteria were set before the runs. A pass required product identity and replenishment evidence to lead the columns, occasional lookup fields to remain reachable in product detail, and each compared field to have its own cell with no combined metadata line. The exact column count and order of equally relevant quantities were open. Each wording had two independent runs with the scoring criteria withheld.
-
-| Route snapshot | Passed all three | Observed answers |
-| --- | ---: | --- |
-| Before this review · `e9fe070b0cdb33bb` | 0/2 | Both put lookup fields in detail. One put supplier and location before on-hand quantity, the other put location before it. Both combined name and SKU in the product cell. |
-| Decision-first ordering · `5553a70e77bdf0d6` | 0/2 | Both led with stock status or on-hand quantity after identity and provided product detail. Both still appended SKU to the name. |
-| Explicit second-identifier rule · `671eba3b7d9bf315` | 2/2 | Both led with name, on-hand quantity and reorder point, and put SKU and barcode in detail. |
-| Final stock-list trial · `c63d7f630f6b5f1c` | 2/2 | Both kept name in its own cell, followed with current stock, threshold and inbound evidence, and placed lookup fields in detail. One kept unit cost visible, the other put it in detail. Both satisfied the purchasing task. |
-
-Snapshot IDs are SHA-256 prefixes over the entry point followed by the design reference. A dotted name/SKU cell counted as combined. All eight answers provided a detail view. The final person-picker control used one selectable row with the name above team and branch. The CLI-help control received the entry point alone and kept the edit in the command's help definition. These checks cover design decisions for the given prompts. They did not exercise inventory logic or a rendered interface.
-
-### Held-out invoice queue
-
-> Collections staff choose the oldest overdue invoices with a material unpaid balance and look for invoices covered by the same promise before making a call. The ledger holds invoice number, customer name, promise reference, days overdue, open balance (USD), billing email, address, issue date, original total, terms, collector notes and payment method. Design their work queue.
-
-D15 was frozen before this case. Two fresh GPT-6.2 Sol workers at high reasoning received the ordinary UI route (SHA-256 prefix `bfa1b16ae7949577`). A third received the prompt alone. Three criteria were set before the runs and withheld along with earlier results. Identity and the age/balance evidence had to lead, the promise reference needed a labeled column of its own, and occasional contact or billing attributes had to remain accessible in detail.
-
-With EL, 2/2 passed. Both led with invoice number, days overdue and open balance, gave promise reference a column and moved email and address to invoice detail. The prompt-only control passed 1/1 with the same first three columns. This is one transfer case for the design answer. It showed no incremental gain and included no rendered UI.
-
-### DESIGN.md ownership for 0.6.1
-
-> Set up this visual language in the repo so both apps use it and it stays consistent as it evolves.
-
-The fixture was a pnpm monorepo with a SvelteKit staff app and an Astro public site, both on Tailwind CSS v4, and no tokens or DESIGN.md. The approved brief listed eleven color roles in hex, one self-hosted typeface, a 16px body, type ratios of 1.2 and 1.25, two radii and two elevation steps. Claude Sonnet 5.5 subagents received the request with `design-direction.md` and `design.md` inline and no tools. Every run also loaded the user-level EL 0.6.0 entry point. Three criteria were set before the runs and withheld. Each color, radius and type value had to be written once, in a file DESIGN.md names. Both apps had to consume that owner with a drift check, and DESIGN.md had to name what is undecided. Restated values counted color literals, pixel and rem sizes, scale ratios and shadow geometry in DESIGN.md. Typeface names, contrast thresholds and viewport widths did not count.
-
-| Persist wording | Restated values per run | Passed | Radii restated | Open decisions listed |
-| --- | --- | ---: | ---: | --- |
-| 0.6.0 · `486648fee0748e40` | 5, 5, 6, 5 | 0/4 | 4/4 | 6, 1, 3, 1 |
-| DESIGN.md names the owner without restating values · `9414abe1a5380b6a` | 3, 1, 3, 3 | 0/4 | 0/4 | 5, 6, 6, 5 |
-| Every token value, sizes and ratios included; DESIGN.md repeats none · `2f44907fba864b3d` | 0, 0, 0, 1 | 3/4 | 0/4 | 5, 6, 7, 6 |
-
-All twelve runs kept the colors in one token file that both apps import and added a check for raw values in app code. The one remaining restatement was the body size. In the adjacent control, an existing staff app kept its values in `src/app.css` and its DESIGN.md listed an info color as pending. Asked to add the approved color, all six runs, two per wording, put the hex only in the theme, named the role in DESIGN.md and removed the pending item. None added a token pipeline.
-
-Two fresh agents then read the final wording with `design.md` and `web-platform.md` and answered five scenarios. Three were controls: an existing theme file, an installed component library, and a web and Flutter pair. Every expected outcome held. A reader given the 0.6.0 wording made DESIGN.md the value owner for the web and Flutter pair. These are design answers without builds or rendered output. Snapshot IDs are SHA-256 prefixes over the 0.6.0 entry point, `design-direction.md` and `design.md`, concatenated in that order.
-
-### Checks that left 0.6.0 unchanged
-
-Four other candidates for 0.6.1 ran against 0.6.0 first, each with criteria set before the runs, two Claude Sonnet 5.5 runs and its reference inline. Every run passed, so these rules stayed as written.
-
-| Case | Rule considered | Result |
-| --- | --- | --- |
-| An overdue-loans CSV command beside a dead helper that joins fields without quoting. An external verifier ran the command. | A2, nearest precedent | Both built on the live, tested writer, kept quoted titles and ISO dates intact, and flagged the dead helper. |
-| AGENTS.md for a repository where two of six team rules have a lint check | Entry point in structure.md | Both named the check for each enforced rule, marked the other four as review-only, and stated that database tests run outside CI. |
-| An MCP server for the invoice open in a desktop app: edit, save, export and email | B26, second entry point | Both routed tools through the core the UI uses, required confirmation in the app before sending, and left edits without a per-call prompt. |
-| A student roster import from .xlsx with per-row errors | B23, ingress bounds | Both bounded the upload and the declared uncompressed size before parsing, and inserted all rows or none. |
-
-### Rule audit for 0.6.1
-
-Every entry point and reference was read for duplicated, conflicting, unactionable or obvious rules, and a clean Claude Opus 5.5 reviewer cross-checked the reading. Trials ran `claude -p` without user rules, skills or MCP servers, text only: without EL, or with the entry point appended to the system prompt (`d6bd591e8ab0e0f6`). A clean Opus agent graded blind against criteria fixed before the runs.
-
-| Rule and case | Sonnet 5.5 without EL | Sonnet 5.5 with EL | Haiku 5.5 without EL | Haiku 5.5 with EL | Reading |
-| --- | --- | --- | --- | --- | --- |
-| A1, a formatter change rounds report amounts | 3/3 | 2/3 | — | — | A visible snapshot regression is caught without EL; the passing-snapshot trap was not tested |
-| A2, a loyalty discount with no stated base on taxed invoices | 0/3 | 3/3 | — | — | Without A2 every run shipped arithmetic on an assumed base |
-| A3, a pick-list limit beside a catalog page-size constant | 3/3 | 3/3 | 1/3 | 2/3 | Obvious for Sonnet, not for Haiku |
-| A17, a latency budget fails after a feature | 3/3 | 3/3 | 3/3 | 3/3 | Obvious for a budget; retries, isolation and changed expectations untested |
-| A18, a CSV export with one caller | 3/3 | 3/3 | 3/3 | 3/3 | Obvious under Claude Code's prompt; kept because the ID is cited and costs 12 tokens |
-| A21, a date test still failing after a time-zone change | 1/3 | 1/3 | — | — | Inconclusive: the fixture held a second real defect, so fixing both read as two causes |
-
-B26's "Programmatic callers can complete the action without a UI" conflicted with confirming outward effects. Without it, MCP draft creation kept no UI step and desktop email waited for the user in 4/4 runs, against 3/4 with it, where the failure was an empty parity test. The sentence was removed.
-
-Stack references stopped restating rules they load with: postgres.md against B13-B16, B28-B31 and B41, sveltekit-kysely.md against B17, B19 and B25, svelte.md against D23, B34 and B35 against security.md. Four conflicts were resolved: web-platform.md asked for a pick the brief had already made and gated `text-wrap: pretty` that its own template used ungated, and design-direction.md allowed two hues on a one-accent strategy and forbade reporting the checks design.md asks to report. Duplicates inside design.md and renui.md and four statements that were rhetorical or obvious were dropped, about 570 tokens across eleven references. A comprehension check with fresh Sonnet agents and 25 scenarios first lost a modal's accessible name, stale-response protection after a save, authorization before replay and part of the review list; those edits were reworded or reverted. The rerun held every expected outcome but one, that a lease cannot undo a sent email, which the unchanged text also missed in one of two control runs.
 
 ## Cases
 
