@@ -1,6 +1,6 @@
 # Design rules (D1-D50)
 
-Interaction, presentation, accessibility. Preserve the existing design system.
+Interaction, presentation, accessibility. Preserve the design system except where the brief replaces it.
 
 ## Contents
 - Which rules apply
@@ -78,10 +78,10 @@ Inspect the target and a working neighbor with real content, device and network 
 - **D31. Make hierarchy intentional.** Typography, proportion, spacing, and content establish identity. Avoid habitual gradients, glass, icon grids, and metric cards unless the brief justifies them; honor an explicitly requested style.
 - **D32. Give surfaces a role.** Group with spacing and alignment. A card distinguishes an item or task. Never nest cards for decoration. Reserve elevation for actual layers.
 - **D33. Keep geometry and motion coherent.** System spacing, radius, elevation, and timing tokens. Motion explains state or continuity, respects reduced motion, never delays input or comprehension.
-- **D34. Reuse before inventing.** Look for an existing token, variant, primitive, or neighboring pattern. Extract a shared primitive only when consumers share a visual responsibility.
+- **D34. Reuse before inventing.** Try the existing token, variant or primitive unchanged. If the render exposes a gap, extend it without repurposing other callers' styles. Share primitives by visual responsibility.
 - **D35. Simplify without removing capability.** Cut props, branching, duplicated controls, decoration, while keeping contrast, feedback, discoverability, accessibility.
 - **D36. Scope styles to their owner.** Use a subtree theme or low-specificity CSS. Check an unrelated view after changing a shared default.
-- **D37. Adapt to the available window and input.** Choose layout by content width and text scale. A narrow window may still have a keyboard. Resize mid-task and finish with the same input method.
+- **D37. Adapt to the available window and input.** Choose layout by content width and text scale. Enlarge text in a narrow window. Resize mid-task and finish with the same input method, including keyboard.
 - **D38. Make overlays robust.** Established primitives for positioning, clipping, stacking, scrolling, focus. Test near viewport edges and under zoom.
 
 ## Accessibility and language

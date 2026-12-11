@@ -89,6 +89,9 @@ done
 r=''
 add() { case " $r " in *" $1 "*) ;; *) r="$r $1" ;; esac; }
 has "$list" '/Cargo\.toml$' && add rust.md
+has "$list" '/go\.(mod|work)$' && add go.md
+# A Makefile or header alone is ambiguous. Keep source files out of the manifest cap.
+find . -maxdepth 3 \( $PRUNE \) -prune -o -type f -name '*.c' -print 2>/dev/null | grep -q . && add c.md
 has "$rust" 'axum|sqlx' && add backend.md
 # An explicit database driver, feature or provider is evidence of the dialect.
 if has "$node" '"(pg|postgres|@prisma/adapter-pg)"[[:space:]]*:' ||

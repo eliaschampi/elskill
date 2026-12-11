@@ -66,3 +66,5 @@ cargo sqlx prepare --workspace --check -- --all-targets
 ```
 
 Match the real features and targets used in CI; do not force `--all-features`. Exercise rejection mapping, invalid input, commit failure, cancellation, and authorization wiring where changed. SQLx test databases are disposable and separate from application data. Coordinate concurrent tests with barriers or observable lock state, not assumed scheduling overlap.
+
+When comparing copied trees with the same package identity, give each a separate Cargo target directory. Preserved file timestamps and a shared build cache can make a check exercise the other copy.

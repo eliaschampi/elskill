@@ -99,6 +99,28 @@ class ProbeTests(unittest.TestCase):
                 output = self.probe({manifest: "go 1.23\n"})
                 self.assertIn(f"manifests: ./{manifest}", output)
                 self.assertEqual("go test ./..." in output, manifest == "go.mod")
+                self.assertIn("go.md", output)
+                self.assertNotIn("backend.md", output)
+
+    def test_c_sources_trigger_a_hint_without_assuming_a_build_system(self):
+        for source in ("main.c", "lib core/src/buffer.c"):
+            with self.subTest(source=source):
+                output = self.probe({source: "", "Makefile": "check:\n\t@exit 1\n"})
+                self.assertIn("c.md", output.split("read-if-touched:")[-1].split())
+                self.assertIn("Makefile targets: check", output)
+                self.assertNotIn("backend.md", output)
+        control = self.probe({
+            "CMakeLists.txt": "", "src/tool.cpp": "", "src/tool.h": "",
+            "vendor/dep.c": "", "build/generated.c": "", "target/tmp.c": "",
+        })
+        self.assertNotIn("c.md", control.split("read-if-touched:")[-1].split())
+
+    def test_c_sources_do_not_displace_manifests(self):
+        files = {f"src/example-{n}.c": "" for n in range(20)}
+        files["tools/cli/go.mod"] = "module example.org/tool"
+        output = self.probe(files)
+        self.assertIn("go (./tools/cli): go test ./...", output)
+        self.assertIn("c.md", output.split("read-if-touched:")[-1].split())
 
     def test_monorepo_check_hints_name_each_working_directory(self):
         output = self.probe({

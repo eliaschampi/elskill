@@ -1,6 +1,6 @@
 # Design direction
 
-Read when creating a visual language, redesigning, polishing, or building a landing, marketing, portfolio, docs, or dashboard surface. An installed design system's tokens and components win over everything here; this fills decisions the project has not made. Pair with design.md (D31-D38). For browsers see web-platform.md. Synthesis informed by pbakaus/impeccable (Apache-2.0), rewritten.
+Use with design.md for visual direction. Preserve the design system except where the brief replaces it. For browsers see web-platform.md. Informed by pbakaus/impeccable (Apache-2.0), rewritten.
 
 ## Contents
 - Refine, extend, or replace
@@ -15,8 +15,8 @@ Read when creating a visual language, redesigning, polishing, or building a land
 
 ## Refine, extend, or replace
 
-- **The brief wins.** Honor pinned aesthetics, eras, fonts, and palettes even against a tell below; steering a clear brief toward your taste is failure.
-- **Refine** keeps identity, behavior, copy, and everything outside scope. **Extend** (a section or state inside an established surface) inherits it; no identity exercise for a local addition. **Replace** keeps product truth, content, function, and constraints, and treats the old look as evidence, not authority; never split the difference into polish on the discarded look. A missing design doc does not mean greenfield: inspect the incumbent first.
+- **The brief wins.** Honor explicit style choices. Inspect the incumbent even without a design doc. **Refine** within its identity. **Extend** with its tokens and components. **Replace** the named surface's identity while keeping its content, tasks and constraints. Use public theme inputs and check an unchanged neighbor (D2, D3, D36).
+- **For a new direction or replacement**, find one thing the product can show better than a familiar layout. Build that difference on one real screen. Keep it if people can see the intended relationship or complete the task more easily without losing access or recovery. For an exhibit, the experience itself can be the goal.
 - **"Bolder" on a section:** touch only the named target. Amplify what the system already owns (its motif, its type scale at full strength) to the conviction its neighbors reach; one decisive move, then quiet everything around it. Skeleton test: strip the copy; does the bare structure still say what the section is? **"Quieter":** fewer weights, flatter surfaces, tinted neutrals, shorter motion. Restraint still needs a point of view; generic quiet is gray text on white and a grid of identical cards.
 
 ## Mode sets the ambition
@@ -41,8 +41,8 @@ For Persuade, Experience, a Read frame, or a replacement:
 1. **Ground it.** One line each: the product's unique mechanism; the audience's real scene (who, where, under what light); its cultural home; what this first surface must prove. Name the page this category always ships and its predictable opposite; both are the rut.
 2. **Find a reference the audience recognizes.** A publication, sign, package, or notation may suggest how to organize the content. Start with the brief's direction when it supplies one. Explore alternatives only while a consequential visual choice remains open.
 3. **Choose by resonance.** Fuse at most two and name one signature move concretely ("service health drawn as a transit map", "a schedule set in a timetable's column rhythm"). A world that shows up only as a color scheme has not found its move.
-4. **Self-test.** If someone could guess the aesthetic from the category alone, rework it. Models converge on four looks: cream ground, high-contrast serif, terracotta or red accent; near-black with one neon accent and glows; broadsheet hairlines, italic serif, tracked mono labels; flat saturated ink with black boxes, hard offset shadows, condensed display. Each is legitimate when the brief asks for it; landing there by default means no decision was made.
-5. **Spend boldness once.** One memorable decision (a type-led hero, a shared-element transition from list to detail, a scroll-linked narrative, a domain-native data idiom). If every element got louder, the surface got flatter.
+4. **Test the idea.** Swap in an unrelated product's name and content. If the composition still works unchanged, look for a stronger link to the product.
+5. **Spend boldness once.** Give the signature move room. Keep supporting controls familiar.
 6. **Truth binds claims, not demonstrations.** In greenfield work author illustrative content at full fidelity, label it synthetic, and list what to replace. Never invent prices, customers, benchmarks, or capabilities (D8).
 
 ## Color strategy
@@ -53,7 +53,7 @@ Build roles, not swatches: canvas and raised surfaces, ink and secondary ink, ac
 
 ## Type
 
-- **Operate and Read:** a system UI stack or one workhorse variable family: lightest and most familiar. **Persuade and Experience:** choose a face as you would a material for the subject, from its era, trade, or culture, not the first match for the genre. The faces models converge on (Inter, Roboto, Fraunces, Geist, Plus Jakarta Sans, Space Grotesk, Playfair, Cormorant, Lora, Newsreader, Syne, DM Sans, DM Serif, Outfit, IBM Plex, Instrument Sans, Space Mono) need a reason no other face satisfies; "books want a serif" and "tech wants mono" are not reasons. Self-host an open-license face; never a system display face as the display voice of a committed world.
+- **Operate and Read** favor a system stack or one workhorse variable family. **Persuade and Experience** can borrow a display face from the subject's era, trade or culture. Justify the choice with a real headline and the glyphs the audience needs. Self-host an open-license display face.
 - **Hierarchy.** Combine weight, spacing and tone with a tighter type scale for dense work (1.125–1.2) or a wider one for reading and marketing (1.25–1.333, optionally fluid).
 - **Web type:** body 16px (floor 14), functional text never under 11px, body leading 1.5-1.7 (wider measure needs more), headings 1.1-1.25, measure 45-75ch, display at most 6rem and long headlines smaller, tracking no tighter than -0.04em, wide tracking only on short uppercase labels, never all-caps or justified body.
 - **Web wrapping:** `text-wrap: balance` on headings and short centered blocks, `text-wrap: pretty` on body (both progressive).
@@ -72,14 +72,11 @@ Check the built render, batched in one look.
 
 ## Tells of no decision
 
-Keep one only when the brief earns it.
+Keep a familiar treatment when the brief, identity or task earns it. Check what each default would obscure.
 
-- **Scaffolds:** same-size icon-heading-text cards as the page structure; nested cards; a rounded icon tile above a heading; the hero-metric template (big number, small label, stats, accent); an eyebrow or kicker above a heading; numbered sections unless the sequence is information; centered hero over three cards; a modal where no interruption is needed.
-- **Surface:** gradient text; purple or violet gradients, cyan on dark; cream or beige as the reflex "tasteful" ground; glass and blur as decoration; colored glow shadows, radial halos and spotlights; a bar down one side of a card or alert (one-sided border, inset shadow, or pseudo-element) in any color; hairline border plus wide shadow on a whole row of cards; hard offset shadows outside a world that chose neobrutalism; decorative grid-line or stripe backgrounds (grids belong to canvases and maps); sparklines and progress rings as filler; geometric masks faking organic contours.
-- **Type and icons:** italic serif hero; a long headline at display size; monospace as a costume for "technical"; emoji or Unicode glyphs as icons (one drawn set, one stroke); uppercase micro-labels above everything.
-- **Motion:** fade-and-rise on every section; hover lift on every card; auto-scrolling marquees; pulsing dots; bounce or elastic easing by reflex.
-
-If the project already uses Impeccable, its detector (deterministic rules, no model call) flags many of these; findings are defect evidence and a clean scan is a floor, not proof of quality.
+- **Structure.** If removing the labels leaves interchangeable icon cards, a hero and three boxes, or identical metric tiles, use the product's actual comparison, sequence or working action to organize the page.
+- **Surface.** Cream and italic serif, neon on black, glass, gradients, glows, accent rails and decorative grids can mask a missing hierarchy. Try the page without them. Keep data marks for real information.
+- **Type and motion.** Question decorative monospace, repeated uppercase kickers, blanket reveals and hover lifts. Use one coherent icon set. Give motion a specific state or relationship to explain.
 
 ## Subtract first
 

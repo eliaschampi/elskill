@@ -1,8 +1,8 @@
 # elskill
 
-Use `$el` for engineering changes across services, command-line tools and desktop, mobile or web apps. Start from what a caller needs to do. Follow that operation to the code that owns the decision, then verify the result through the same entry point.
+Use `$el` for engineering changes across libraries, services, command-line tools and desktop, mobile or web apps. Start from what a caller needs to do. Follow that operation to the code that owns the decision, then verify the result through the same entry point.
 
-EL starts with the risk of the change. A reversible edit within one owner gets the nearest relevant check. A change to payments, authorization, concurrent writes or data migration calls for a failing test first and evidence under the conditions that can break it. For a new product, EL starts with one working path a user can exercise.
+EL starts with the risk of the change. A local wording change that preserves the contract gets the nearest relevant check. A change to payments, authorization, concurrent writes or data migration calls for a failing test first and evidence under the conditions that can break it. For a new product, EL starts with one working path a user can exercise.
 
 ## Install
 
@@ -36,7 +36,11 @@ Use $el to consolidate two report implementations. Compare their rows and totals
 on the same fixtures, including empty periods, and preserve the export format.
 ```
 
-Use the [routing table](el/SKILL.md#read-by-change) to select references for a change. Worker cancellation uses the runtime reference in any language. A Flutter form uses the shared design rules with the project's components. When the stack or checks are unclear, the read-only probe identifies manifests, instruction files and likely commands.
+Use the [routing table](el/SKILL.md#read-by-change) to select only the guidance a change needs. [C](el/references/c.md) covers memory and ABI boundaries, [Go](el/references/go.md) covers HTTP, streams and goroutines, and [Rust](el/references/rust.md) covers ownership, typed boundaries and async services. Apply [runtime checks](el/references/runtime.md) across languages for overload, cancellation and process lifetimes.
+
+For a redesign, name what can change and what must stay familiar. EL can explore a new visual direction on one screen while preserving established tasks. For an interactive 3D scene, test that the viewer can still make a selection and see the result when rendering fails.
+
+When the stack or checks are unclear, the read-only probe identifies manifests, instruction files and likely commands.
 
 ```bash
 sh el/scripts/probe.sh /path/to/project
@@ -56,7 +60,7 @@ sh el/scripts/lint.sh
 bash -n install.sh
 ```
 
-These commands check metadata, relative links, reference routing, rule IDs, context budgets, installer behavior, and probe hints. To compare agent behavior with and without EL, use the [executable catalogue case and evaluation scenarios](evals/scenarios.md).
+These commands check metadata, relative links, reference routing, rule IDs, context budgets, installer behavior, and probe hints. To compare agent behavior, run the [C, Go and Rust exercises](evals/scenarios.md#executable-boundary-cases) or the [catalogue and other scenarios](evals/scenarios.md). See the [0.7.0 trial record](evals/results/0.7.0.md) for results and limits.
 
 ## License
 

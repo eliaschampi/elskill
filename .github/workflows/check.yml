@@ -19,3 +19,9 @@ jobs:
       - run: python scripts/check.py
       - run: sh el/scripts/lint.sh
       - run: bash -n install.sh
+
+  boundary-controls:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - run: python3 evals/boundaries/test_controls.py -v

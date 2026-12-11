@@ -51,7 +51,8 @@ Rules A4-A5, A8-A16, A20, A22-A25. The core rules (A1-A3, A6-A7, A17-A19, A21) l
 
 - **A22. Record consequential decisions** in the existing decision owner: context, choice, rejected alternative, reason, revisit condition. Do not label every choice irreversible.
 - **A23. Bound accepted risk.** Affected behavior, evidence, mitigation, owner or follow-up condition. A limitation must not silently invalidate acceptance.
-- **A24. Measure the bottleneck.** For latency, trace serial waits and cut a round trip only when local inputs meet authority and freshness requirements. Derive performance budgets from the task or a baseline. Security and accessibility requirements apply independently. Compare the same workload, environment and metric, record the command, and distinguish estimates, lab and production evidence.
+- **A24. Measure the bottleneck.** Derive budgets from the task or baseline. Trace serial waits. Cut a round trip only with authoritative, fresh inputs. Preserve security and accessibility.
+  - Verify equivalent output. Hold workload, environment and metric fixed. Compare completed work, errors and rejections alongside latency. Separate cold starts from steady state. Report the command, spread and evidence source (estimate, lab or production). A gain within run-to-run noise remains unproven.
 
 ## Review protocol
 

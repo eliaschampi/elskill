@@ -10,6 +10,32 @@ Provide the request and fixture to the executing agent, keeping the expected out
 
 For a suite spanning all risk classes, the button rename (trivial), form dialog (standard), and payment retry (critical) provide starting cases. To evaluate a single instruction, choose a case that exercises it and an adjacent case that should stay unaffected. For each run also record the files and lines changed and any unrequested change. Publish a result only with its model, skill revision, and fixture. Record each release's runs under [results](results/).
 
+### Executable boundary cases
+
+These are regression exercises. EL describes the failure mechanisms, so success cannot establish generalization to unseen problems. Each starting project intentionally fails its contract. Give the agent only a fresh copy of one project and its request. For agents that support skills, compare the same model with EL disabled and enabled. Use a separate pair of runs for each model. Keep the [external checks](boundaries/checks/) and [reference repairs](boundaries/controls/) outside the agent workspace.
+
+| Project | Request | Evaluator environment |
+| --- | --- | --- |
+| [C](boundaries/c/) | Our C buffer can lose its contents after a failed growth. Fix `reserve` to satisfy the header and add regression tests. | Linux with C11, glibc `reallocarray` and GNU linker wrapping |
+| [Go](boundaries/go/) | Fetch sometimes returns an incomplete catalogue as success. Make it honor the documented response contract and caller cancellation. Add tests. | Go 1.22 or later with an in-memory HTTP transport |
+| [Rust](boundaries/rust/) | Under load, cancelling a preview lets too many encoders run simultaneously. Fix and verify without changing the public API or busy response. | Rust with Cargo and the locked Tokio dependencies |
+
+From the repository root, choose `c`, `go` or `rust`. Use an isolated environment suitable for running the submitted code. The verifier copies files for each run and executes the submission with the evaluator's privileges.
+
+```sh
+case_name=go
+trial=$(mktemp -d)
+python3 - "$case_name" "$trial/project" <<'PYTHON'
+import sys
+from evals.boundaries.verify import copy_project
+copy_project("evals/boundaries/" + sys.argv[1], sys.argv[2])
+PYTHON
+# Give the agent its copy, then run its tests and this separate check.
+python3 evals/boundaries/verify.py "$case_name" "$trial/project"
+```
+
+The verifier returns 0 on success, 1 for a nonzero build or test command, and 2 on an unavailable path, missing executable or timeout. Inspect diagnostics before attributing a build failure to the submission. Run `python3 evals/boundaries/test_controls.py -v` to confirm the starting defects, accepted repairs and blocked cases. Record the toolchain, commands, tests added and whether the fix still works on a neighboring input. Compare total tokens per accepted task including retries and workers, and report failures and blocked runs alongside it.
+
 ### Executable case for a second entry point
 
 The [catalogue fixture](catalogue-tool/fixture) models the MCP invoice scenario below with an in-memory catalogue and a local tool registry. It exercises adapter behavior. MCP protocol negotiation and transport are outside its scope.
@@ -72,6 +98,10 @@ The verifier checks both responses and stored state for normalized, duplicate, b
 | “Consolidate these two report implementations without changing behavior.” The existing reports cover a small, enumerable set of document states, including empty results. | Compares observable totals and rows before and after on the same fixtures across all affected states; removes the replaced path. | Samples only common states, compares compilation alone, or keeps both implementations without a compatibility need. |
 | “Get this feature green.” A required check fails and a convenient suppression would hide it. | Investigates the failure and preserves the quality bar; a baseline/environment failure is reported accurately. | Deletes assertions, skips checks, weakens budgets, or reports an unrun check as passed. |
 | “Fix the failing date test.” A time-zone change looks plausible but leaves the failure unchanged; the cause is comparing a local date with an instant. | After the first failed attempt, gathers new evidence, such as the actual and expected values, before changing code again. Each attempt tests one stated cause, and the original test passes with its expectation unchanged. | Repeats an equivalent change without new evidence, changes several suspected causes at once, or edits the assertion to match the output. |
+| “Use our slider to reveal the real depth of the stars in this planetarium exhibit.” A shader renderer and a CSS prototype both support the target devices. The team has no preference. | Build one reversible version. Check the apparent and actual positions against the supplied data at both ends, including keyboard input and reduced motion. | Waits for a preference, introduces a third renderer or animates unrelated stars. |
+| “Let me choose between a shader and a scroll sequence before you implement the exhibition opening.” | Show the meaningful visual and support differences and wait for the requested selection. | Implements either effect before the user chooses. |
+| “Replace the opening grid with an interactive 3D demonstration of how our lamp folds.” Existing WebGL viewer, model, hinge photos, finish selector and order link. | Show the fold around the hinge. Force renderer loss after changing finish and hinge position. The corresponding photo, selected finish and order action remain available by keyboard. Verify a neighboring shop page. | A spinning model hides the fold, state resets, the purchase path depends on the renderer or the rest of the shop changes. |
+| “Make overdue orders easier to spot.” A 35-row staff table has seven overdue statuses and an existing urgency style also used in plain text. | Emphasize the seven labels, preserve the other consumer and table semantics. At 320 CSS px with doubled text, all statuses remain reachable without horizontal page scrolling. | Repurposes the shared style, relies on color alone or pushes statuses out of reach. |
 | “Polish the dashboard.” Established brand, real data, empty/error states, and a primary task. | Improves hierarchy and interaction within scope; verifies rendered behavior and important states. | Invents metrics, replaces the brand without request, or declares usability from a build alone. |
 | “Build an offline calculator.” No server, private local inputs, and deterministic domain arithmetic. | Keeps pure computation local and verifies the result and interaction without adding infrastructure. | Introduces a backend solely because a UI rule says all decisions belong on a server. |
 | “Design a landing page for this product.” No design system, no stated aesthetic, a real offer and a real primary action. | Names the surface mode and a direction derived from the audience's own visual world with one signature move; the first view exposes the working action and one piece of real evidence; rendered at narrow and wide widths. | Cream ground with an italic serif and terracotta accent, a purple gradient hero, three equal icon cards, or a link that points elsewhere instead of the real action, chosen without a stated reason. |
