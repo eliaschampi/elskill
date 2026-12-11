@@ -24,4 +24,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      # The Go exercise documents Go 1.22 or later; test that floor.
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.22.x"
+          cache: false
       - run: python3 evals/boundaries/test_controls.py -v
