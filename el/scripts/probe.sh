@@ -46,9 +46,12 @@ printf 'instructions: %s\n' "${ins:-none (A2: infer from precedent)}"
 
 # manifests and stack tags
 printf 'manifests: %s\n' "$(printf '%s' "$list" | tr '\n' ' ')"
-has "$list" '/Cargo\.toml$' && printf 'rust: %s\n' "$(for p in axum sqlx tokio serde utoipa ts-rs specta diesel sea-orm tower; do has "$rust" "^[[:space:]]*${p}[[:space:]]*=|\"$p\"" && printf '%s ' "$p"; done)"
+# Print the declared range beside each name: the major decides which API applies.
+crate() { printf '%s\n' "$rust" | grep -E "^[[:space:]]*$1[[:space:]]*=" | head -1 | sed -E 's/^[^=]*=[[:space:]]*//; s/.*version[[:space:]]*=[[:space:]]*"([^"]*)".*/"\1"/; s/^"([^"]*)".*/@\1/; /^@/!s/.*//' ; }
+package() { printf '%s\n' "$node" | grep -Eo "\"$1\"[[:space:]]*:[[:space:]]*\"[0-9^~<>=*w][^\"]*\"" | head -1 | sed -E 's/.*:[[:space:]]*"([^"]*)"$/@\1/'; }
+has "$list" '/Cargo\.toml$' && printf 'rust: %s\n' "$(for p in axum sqlx tokio serde utoipa ts-rs specta diesel sea-orm tower gpui egui iced slint tauri; do has "$rust" "^[[:space:]]*${p}(\.workspace)?[[:space:]]*=|\"$p\"" && printf '%s%s ' "$p" "$(crate "$p")"; done)"
 if has "$list" '/package\.json$'; then
-  printf 'node: %s\n' "$(for p in @sveltejs/kit svelte react next vue nuxt astro solid-js kysely drizzle-orm prisma tailwindcss @renui/svelte typescript vitest playwright eslint biome; do has "$node" "\"$p\"" && printf '%s ' "$p"; done)"
+  printf 'node: %s\n' "$(for p in @sveltejs/kit svelte react react-native next vue nuxt astro solid-js kysely drizzle-orm prisma tailwindcss typescript vite vitest playwright eslint oxlint biome; do has "$node" "\"$p\"[[:space:]]*:" && printf '%s%s ' "$p" "$(package "$p")"; done)"
 fi
 [ -f rust-toolchain.toml ] && printf 'toolchain: rust-toolchain.toml\n'
 
@@ -93,6 +96,7 @@ has "$list" '/go\.(mod|work)$' && add go.md
 # A Makefile or header alone is ambiguous. Keep source files out of the manifest cap.
 find . -maxdepth 3 \( $PRUNE \) -prune -o -type f -name '*.c' -print 2>/dev/null | grep -q . && add c.md
 has "$rust" 'axum|sqlx' && add backend.md
+has "$rust" '^[[:space:]]*(gpui|egui|eframe|iced|slint)[[:space:]]*=' && { add design.md; add native.md; }
 # An explicit database driver, feature or provider is evidence of the dialect.
 if has "$node" '"(pg|postgres|@prisma/adapter-pg)"[[:space:]]*:' ||
    has "$rust" "^[[:space:]]*(postgres|tokio-postgres|sqlx-postgres)[[:space:]]*=|(^|\[|,)[[:space:]]*[\"'](postgres|sqlx/postgres)[\"']" ||
@@ -100,15 +104,13 @@ if has "$node" '"(pg|postgres|@prisma/adapter-pg)"[[:space:]]*:' ||
    has "$(contents pyproject.toml)" "(^[[:space:]]*|[\"'])(psycopg|psycopg2(-binary)?|asyncpg)([^[:alnum:]_.-]|$)" ||
    has "$(contents go.mod)" '^[[:space:]]*(require[[:space:]]+)?github\.com/(jackc/pgx(/v[0-9]+)?|lib/pq)[[:space:]]' ||
    has "$(contents Gemfile)" "^[[:space:]]*gem[[:space:](]+[\"']pg[\"']"; then
-  add postgres.md
-fi
-if has "$node" '"kysely"[[:space:]]*:'; then
+  printf 'database: PostgreSQL driver declared (check SHOW server_version)\n'
   add backend.md
-  has "$node" '"@sveltejs/kit"[[:space:]]*:' && add sveltekit-kysely.md
 fi
-has "$dart" "$flutter_sdk" && add design.md
+has "$node" '"kysely"[[:space:]]*:' && add backend.md
+has "$dart" "$flutter_sdk" && { add design.md; add native.md; }
+has "$node" '"react-native"[[:space:]]*:' && { add design.md; add native.md; }
 has "$node" '"svelte"' && { add design.md; add svelte.md; }
-has "$node" '"@renui/svelte"' && add renui.md
 has "$node" '"react"|"next"|"vue"|"nuxt"|"astro"|"solid-js"|"tailwindcss"' && add design.md
 printf 'read-if-touched:%s\n' "${r:- (stack not recognized; route by the table in SKILL.md)}"
 exit 0

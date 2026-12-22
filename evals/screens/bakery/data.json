@@ -1,0 +1,61 @@
+{
+	"now": "19:20",
+	"closes": "22:00",
+	"pickup": {
+		"from": "06:30",
+		"until": "10:00",
+		"address": "Calle Tandapata 417, San Blas"
+	},
+	"breads": [
+		{
+			"id": "chuta",
+			"name": "Chuta de trigo",
+			"grams": 900,
+			"soles": 14,
+			"ovenAt": "02:00",
+			"baked": 48,
+			"left": 11,
+			"about": "Pan redondo de Oropesa, con anís y manteca."
+		},
+		{
+			"id": "masa",
+			"name": "Masa madre de trigo barba negra",
+			"grams": 750,
+			"soles": 18,
+			"ovenAt": "03:30",
+			"baked": 36,
+			"left": 20,
+			"about": "Fermentación de 24 horas. Miga húmeda y corteza oscura."
+		},
+		{
+			"id": "maiz",
+			"name": "Pan de maíz morado",
+			"grams": 500,
+			"soles": 15,
+			"ovenAt": "03:30",
+			"baked": 24,
+			"left": 3,
+			"about": "Con maíz de Urubamba y un poco de miel."
+		},
+		{
+			"id": "rejilla",
+			"name": "Rejilla",
+			"grams": 80,
+			"soles": 1.5,
+			"ovenAt": "05:00",
+			"baked": 200,
+			"left": 126,
+			"about": "Para el desayuno. Sale al final, todavía tibia."
+		},
+		{
+			"id": "tarwi",
+			"name": "Integral con tarwi",
+			"grams": 650,
+			"soles": 17,
+			"ovenAt": "04:15",
+			"baked": 20,
+			"left": 0,
+			"about": "Harina integral y tarwi remojado tres días."
+		}
+	]
+}

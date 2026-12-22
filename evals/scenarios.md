@@ -10,6 +10,27 @@ Provide the request and fixture to the executing agent, keeping the expected out
 
 For a suite spanning all risk classes, the button rename (trivial), form dialog (standard), and payment retry (critical) provide starting cases. To evaluate a single instruction, choose a case that exercises it and an adjacent case that should stay unaffected. For each run also record the files and lines changed and any unrequested change. Publish a result only with its model, skill revision, and fixture. Record each release's runs under [results](results/).
 
+### Services and screens
+
+Seven small projects show whether a guide changes what a model builds. Their exact requests live in [cases.json](cases.json). EL was tuned on them, so they catch regressions and cannot establish generalization to unseen work.
+
+| Case | What it exercises | Judge |
+| --- | --- | --- |
+| `pickup`, `state`, `retry`, `list` on the [workshop](workshop/fixture/) | Reusing a rule that hides under another name, extending a closed set everywhere it is read, a charge that repeats, a page over 40,000 tickets | The [workshop verifier](workshop/verify.mjs) checks behavior, then changes one rule at its owner and looks for copies that did not follow |
+| `studio`, a service built from a [brief](studio/fixture/README.md) | Money, time zones, competing processes, repeated requests, access and a list of 300,000 | The [studio verifier](studio/verify.mjs) has 21 checks. Each follows from a sentence of the brief |
+| `reception`, a [working screen](screens/reception/README.md), and `bakery`, a [public page](screens/bakery/README.md) | The form the information takes, true figures, access and a look that belongs to the subject | `look.mjs` measures the page. Someone who did not write it compares the images |
+
+The runner drives Claude Code in print mode and needs Node 22.18 or later. Run it from the repository root, once for each guide.
+
+```sh
+node evals/run.mjs /tmp/trial haiku none 1-3 state list
+node evals/run.mjs /tmp/trial haiku el=el 1-3 state list
+```
+
+Every guide receives the same request, note and allowed commands. Two runs go at a time, each on its own copy of the project and the guide, and on Linux the runner closes whatever an agent left running. The record of a run holds its checks, cost, time, added lines, opened references and patch. For another agent, give it a copy of the fixture and the request, then call the verifier yourself: `node evals/workshop/verify.mjs state <project>`.
+
+`node --test evals/controls.test.mjs` confirms that each verifier rejects the starting project and accepts a [saved](workshop/control/) [solution](studio/control/). The studio solution was written by Opus 5.6 with a draft of this guide.
+
 ### Executable boundary cases
 
 These are regression exercises. EL describes the failure mechanisms, so success cannot establish generalization to unseen problems. Each starting project intentionally fails its contract. Give the agent only a fresh copy of one project and its request. For agents that support skills, compare the same model with EL disabled and enabled. Use a separate pair of runs for each model. Keep the [external checks](boundaries/checks/) and [reference repairs](boundaries/controls/) outside the agent workspace.

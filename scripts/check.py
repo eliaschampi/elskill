@@ -79,15 +79,34 @@ def heading_ids(body):
     return anchors
 
 
-def rule_sequence_errors(definitions, readme):
-    """Each rule group must run 1..N without gaps, and the README must state that range.
+RULE = re.compile(r"\b[ABD]\d+\b")
 
-    Counting definitions alone cannot see a rule deleted from the middle of a
-    sequence, and a deleted last rule is only noticed if something else cites it.
+
+def split_rules(body):
+    """A rule is defined where its ID stands in bold and cited everywhere else."""
+    bold = re.compile(r"\*\*([^*\n]+)\*\*")
+    defined = [rule for text in bold.findall(body) for rule in RULE.findall(text)]
+    return defined, set(RULE.findall(bold.sub(" ", body)))
+
+
+def retired_rules(readme):
+    """IDs in the first column of the README table under "Retired rule IDs"."""
+    section = re.search(r"^#+ Retired rule IDs[ \t]*$(.*?)(?=^#|\Z)", readme or "", re.M | re.S)
+    return set(re.findall(r"^\|\s*`([ABD]\d+)`\s*\|", section[1], re.M)) if section else set()
+
+
+def rule_sequence_errors(definitions, readme):
+    """Defined and retired IDs together must run 1..N, and the README must state that range.
+
+    Projects cite these IDs, so a number is retired in public and never reused.
+    A rule that simply disappears leaves a gap.
     """
     errors = []
+    retired = retired_rules(readme)
+    for rule in sorted(retired & set(definitions)):
+        errors.append(f"{rule}: retired in README.md but still defined")
     numbers = {}
-    for rule in definitions:
+    for rule in retired | set(definitions):
         numbers.setdefault(rule[0], set()).add(int(rule[1:]))
     for group, found in sorted(numbers.items()):
         missing = sorted(set(range(1, max(found) + 1)) - found)
@@ -120,12 +139,19 @@ def check(root):
         documents[path.resolve()] = path.read_text(encoding="utf-8")
     graph = {p: set() for p in documents}
     definitions = Counter()
-    mentions = set()
+    cited = {}
+    readme = documents.get((root / "README.md").resolve())
     bodies = {path: prose(text) for path, text in documents.items()}
     anchors = {path: heading_ids(body) for path, body in bodies.items()}
     for path, body in bodies.items():
-        definitions.update(re.findall(r"\*\*([ABD]\d+)\.", body))
-        mentions.update(re.findall(r"\b[ABD]\d+\b", body))
+        inside_skill = any(path.is_relative_to(skill.parent.resolve()) for skill in skills)
+        defined, mentions = split_rules(body)
+        if inside_skill:
+            definitions.update(defined)
+        else:
+            mentions.update(defined)
+        for rule in mentions:
+            cited.setdefault(rule, set()).add((path.relative_to(root), inside_skill))
         for target in re.findall(r"\[[^\]\n]*\]\(([^)\n]+)\)", body):
             target = target.strip().strip("<>")
             try:
@@ -148,9 +174,13 @@ def check(root):
     for rule, count in definitions.items():
         if count != 1:
             errors.append(f"{rule}: defined {count} times")
-    for rule in sorted(mentions - definitions.keys()):
-        errors.append(f"{rule}: referenced without a definition")
-    errors.extend(rule_sequence_errors(definitions, documents.get((root / "README.md").resolve())))
+    retired = retired_rules(readme)
+    for rule in sorted(cited.keys() - definitions.keys()):
+        # Dated records may cite a retired rule; the skill itself may not.
+        places = sorted(str(path) for path, inside_skill in cited[rule] if inside_skill or rule not in retired)
+        if places:
+            errors.append(f"{rule}: referenced without a definition in {', '.join(places)}")
+    errors.extend(rule_sequence_errors(definitions, readme))
     for skill in skills:
         try:
             if skill.resolve() not in documents:

@@ -1,40 +1,47 @@
-# Authentication, sessions, browser output, secret storage
+# Security
 
-For creating or changing these boundaries. Prefer maintained capabilities of the existing framework, identity provider, or project owner. These defaults guide new work; they do not authorize replacing established authentication during unrelated work. Verify current authoritative guidance and the installed implementation before choosing parameters.
+For sign-in, sessions, access, browser output, uploads and secrets. Extend the authentication the project already has (**B35**). Prefer the framework's maintained defense to your own, and take current parameters from the linked guidance.
 
 ## Passwords
 
-Prefer a maintained Argon2id implementation unless deployment constraints require another supported algorithm. Pick work factors from current guidance and measure verification cost under the expected memory and concurrency budget; do not freeze parameters in code you copy from a skill. Use the library's unique salt and self-describing hash format, and support rehash as parameters evolve.
+**B34.** Use a maintained Argon2id library with its own salt and self-describing hash. Measure the cost under the memory and parallelism you allow, off the async executor. Rehash when parameters grow. Answer unknown accounts and wrong passwords alike, verify a dummy hash for the unknown, and count attempts before doing either. [OWASP passwords](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)
 
-Keep responses identical for unknown accounts and wrong passwords. Verify a maintained dummy hash for unknown accounts instead of skipping the expensive work, and apply abuse controls before either path. Keep the blocking-task concurrency guarantees from rust.md. [OWASP passwords](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)
+## Sessions
 
-## Opaque browser sessions
+- Random opaque tokens from a cryptographic source. Store only their digest.
+- Cookies are `Secure`, `HttpOnly`, explicit about `SameSite`, and `__Host-` when path and domain allow.
+- The server enforces idle and absolute expiry. A new token replaces the old one at sign-in and at any change of privilege. Sign-out, reset, suspension and suspected theft revoke.
+- Tokens never appear in URLs, logs, page data or browser storage. [OWASP sessions](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html)
 
-- Generate tokens with a cryptographically secure RNG and enough entropy; store only token digests plus metadata. Never derive tokens from account IDs, timestamps, or a general-purpose RNG.
-- HTTPS only, `Secure` + `HttpOnly` cookies. Set `SameSite` explicitly to fit real navigation and identity-provider flows (`None` requires `Secure`). Prefer host-only scope and the `__Host-` prefix when the required path and domain allow.
-- Enforce idle and absolute expiry on the server. Rotate the session at authentication and privilege change and invalidate the replaced token. Define revocation for logout, credential reset, compromise, and suspension; test that replayed tokens fail.
-- Bearer session tokens never go in URLs, logs, page data, or ordinary browser storage. Cookie flags reduce exposure; they do not replace XSS prevention or CSRF protection.
+## Requests from other sites
 
-Use framework session primitives where available; a custom token format adds no security by itself. [OWASP sessions](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html)
+Cookie sessions need the framework's CSRF defense on every change, with a stated policy for missing headers, trusted origins, subdomains and other clients. Without one, use a maintained token bound to the session, never a field that merely repeats a cookie. `SameSite` and CORS do not replace it. GET changes nothing. [OWASP CSRF](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html)
 
-## CSRF
+## Access
 
-For cookie-authenticated state changes use and test the framework's maintained defense. If absent, use a maintained synchronizer token or session-bound signed double-submit; never a naive cookie-equality check.
+- Authorize inside the operation with stored facts, for every entry point (B18, B19). Scope the lookup so another tenant's record does not exist (B22).
+- A public link is a secret with one purpose, an expiry and, when it acts, a single use.
+- The client's address and identity come from the proxy you run, never from a header anyone can send.
+- Test with the wrong role, the wrong tenant, a guessed id, a revoked session and a direct call to the action behind a hidden button.
 
-Origin or Fetch Metadata defenses need an explicit policy for missing headers, trusted origins, subdomains, and non-browser clients. `SameSite` and CORS are not substitutes for that policy. State changes never use safe methods. Test rejected cross-origin mutations and valid flows, including authentication callbacks. [OWASP CSRF](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html)
+## Untrusted content
 
-## Browser output and headers
+**B36.** Requests, files, provider payloads, fetched pages and model output are input. Parse them before they reach SQL, a shell, a path, an outgoing request or HTML.
 
-Escape by output context through the framework's templating (element text, attribute, URL, script, style); never assemble markup by string concatenation. Content that must render as HTML (Markdown, rich text, model output) passes through a maintained allowlist sanitizer before it reaches the page. Bind a data-derived URL only with an allowed scheme; `javascript:` and `data:` URLs can execute. [OWASP XSS](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html)
+- Bind SQL values. Choose identifiers from a list.
+- Let templates escape. HTML that must render passes an allowlist sanitizer. Links accept known schemes. [OWASP XSS](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html)
+- Outgoing requests to an address someone supplied: resolve it, refuse private ranges, repeat the check on each redirect, limit size and time.
+- Uploads: limit size before reading, detect the type from the content, rename, store outside the web root, serve from a separate origin or as a download.
+- Redirects and return paths stay inside the site.
 
-Set response headers at one owner (framework hook or edge): a Content Security Policy that allows scripts by nonce or hash rather than `'unsafe-inline'`, `frame-ancestors` (or `X-Frame-Options`) against framing, `X-Content-Type-Options: nosniff`, a `Referrer-Policy`, and HSTS once every covered host serves only HTTPS (`includeSubDomains` and preload are slow to undo). Prefer the framework's CSP support, such as SvelteKit's `csp` option, so its own inline scripts receive the nonce or hash. Retrofit a policy in report-only mode, fix the reported violations, then enforce it. Headers limit damage; they do not replace escaping. [OWASP headers](https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html)
+## Headers
 
-## Retrievable credentials
+One owner sets them: a Content Security Policy with nonces or hashes and no `'unsafe-inline'` scripts, `frame-ancestors`, `nosniff`, a referrer policy, and HSTS once every covered host is HTTPS. Start in report-only, fix what it reports, then enforce. [OWASP headers](https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html)
 
-Minimize retained secrets. Prefer an established vault or managed secret service; when application-level encryption is needed use a maintained authenticated-encryption API, never custom cryptography. Follow its nonce rules, keep keys apart from ciphertext, restrict key access, and define versioning, rotation, and recovery. Encryption without integrity cannot detect substitution. [OWASP crypto storage](https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html)
+## Secrets
 
-When cross-tenant, cross-record, or cross-purpose substitution is a threat, bind those values as authenticated context and rebuild the expected context from the authorized record at decryption; never trust context carried beside attacker-controlled ciphertext. Test wrong-context and tampered-ciphertext rejection without exposing plaintext or cryptographic detail.
+**B33.** Keep fewer. Hold the rest in a vault or under a maintained authenticated-encryption API that manages nonces, with keys stored apart, restricted, versioned, rotated and recoverable. Tie the ciphertext to its tenant, record and purpose, and rebuild that context from the authorized record when decrypting. Secrets never enter debug output, logs, errors, fixtures or a bundle sent to the browser. [OWASP storage](https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html)
 
-## Focused proof
+## Prove it
 
-Verify the boundary that changed: invalid-password behavior and resource bounds; session expiry, rotation, revocation; cross-origin rejection; script-bearing content rendering inert, and the app working under its enforced policy; ciphertext integrity and context binding. Keep secrets out of fixtures and diagnostics; use isolated credentials. A successful login alone does not verify authentication security.
+Try what must fail: a token after sign-out or expiry, a cross-site post, a script in every text field, a swapped ciphertext, an oversized upload, a burst of sign-ins. Then run the app under its enforced policy, the sign-in callback included. A successful sign-in proves none of this.

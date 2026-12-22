@@ -1,97 +1,65 @@
 # Design direction
 
-Use with design.md for visual direction. Preserve the design system except where the brief replaces it. For browsers see web-platform.md. Informed by pbakaus/impeccable (Apache-2.0), rewritten.
+For a first look, a public page, a redesign or "make it less generic". [Design](design.md) still governs tasks, states and access. Method inspired by pbakaus/impeccable (Apache-2.0), in EL's own words.
 
 ## Contents
-- Refine, extend, or replace
-- Mode sets the ambition
-- Derive the world
-- Color strategy
-- Type
-- Craft floor
-- Tells of no decision
-- Subtract first
-- Persist and judge
+- Know how far to go
+- Derive the look
+- Set the system
+- Audit in a second pass
+- Keep it and judge it
 
-## Refine, extend, or replace
+## Know how far to go
 
-- **The brief wins.** Honor explicit style choices. Inspect the incumbent even without a design doc. **Refine** within its identity. **Extend** with its tokens and components. **Replace** the named surface's identity while keeping its content, tasks and constraints. Use public theme inputs and check an unchanged neighbor (D2, D3, D36).
-- **For a new direction or replacement**, find one thing the product can show better than a familiar layout. Build that difference on one real screen. Keep it if people can see the intended relationship or complete the task more easily without losing access or recovery. For an exhibit, the experience itself can be the goal.
-- **"Bolder" on a section:** touch only the named target. Amplify what the system already owns (its motif, its type scale at full strength) to the conviction its neighbors reach; one decisive move, then quiet everything around it. Skeleton test: strip the copy; does the bare structure still say what the section is? **"Quieter":** fewer weights, flatter surfaces, tinted neutrals, shorter motion. Restraint still needs a point of view; generic quiet is gray text on white and a grid of identical cards.
+The brief wins, explicit style choices included. **Refine** inside the current identity, **extend** it with its own tokens, or **replace** only the named surface and keep its content and tasks. "Bolder" means one decisive move inside the named target. "Quieter" still needs a point of view.
 
-## Mode sets the ambition
+| Surface | It succeeds when | Boldness goes to |
+| --- | --- | --- |
+| Persuade: landing, pricing | The offer is clear and the real action works on the first screen | Composition, type, subject |
+| Operate: tool, admin | Frequent work gets faster and errors recover | The form the data takes; the frame stays quiet |
+| Read: docs, article | The reader keeps reading | Frame and openers; the column stays calm |
+| Experience: portfolio, exhibit | The work is what people remember | The work itself |
 
-Choose the mode from the surface, not the product (a tool's landing page is Persuade; a fashion house's docs are Read).
+## Derive the look
 
-| Mode | Visitor | Ambition shows as | The world may lend |
-| --- | --- | --- | --- |
-| Persuade (landing, pricing, campaign) | Decides and acts | Full commitment: the opening makes the offer intelligible and desirable, exposes the real working action (a search, a slot picker, add to cart; not a link elsewhere), and shows something only this product can prove | Ground, type, structure |
-| Operate (app, dashboard, admin, tool) | Completes a task | Make frequent work easy and errors recoverable | Type, palette, density; let the task guide changes to layout, navigation, and controls (D9) |
-| Read (docs, article, changelog) | Understands | The frame carries the world (masthead, rail, ground, openers, how code and tables are set); the column stays calm: reading face, real contrast, 60-75ch, mono only for code | The frame, never the reading order |
-| Experience (portfolio, gallery) | Is inside the work | The artifact leads from the first viewport; the interface recedes | The carrier |
+For a look that is new or being replaced; refining starts from the existing tokens. Write these five lines in your plan before any markup. With web access, first look at three products people praise for this same job: borrow a relationship from each, never the skin.
 
-Ask product questions only when evidence leaves them open: Persuade (who must act, what they should believe, which proof exists); Operate (task, key states, frequency); Read (the reader's question, structure); Experience (what leads).
+1. **Scene.** Who looks, where, in which light, and what they must do on the first screen.
+2. **The page anyone would make** for this category: its layout, its palette, its letters. Name it, then refuse it. Refuse the usual escapes as well: cream with a serif and terracotta, near-black with one neon, newspaper hairlines with italic serif and mono labels, flat ink colors with hard shadows. Use one only when the brief asks.
+3. **Material.** Take colors, letters and lines from this subject's own name, place, tools, packaging or paperwork. Write the source beside each choice. A choice without a source is a default: go back.
+4. **The deciding value, drawn.** List what differs between the items and pick what people decide by: time, amount left, distance, price, risk. Write four ways to draw it, each with your guess of how many designers in a hundred would choose it; the guess exposes your habit. Build the least expected one that still makes the decision faster, large, with the action on it, as [Composition](composition.md) says. This drawing is the page. Cards that print the value as text are not a drawing.
+5. **Swap test.** Put another product's name and text on it. If it still fits, return to step 3.
 
-For Operate surfaces, apply the [working-screen defaults](design.md#establish-direction).
+A ferry's page could be its tide curve with each departure on it. A seed shop could sell from a year drawn as sowing rows. Yours comes from your subject, not from these.
 
-## Derive the world
+Build that idea on one real screen with real content. Label sample data as sample. Never invent prices, customers, results or capabilities.
 
-For Persuade, Experience, a Read frame, or a replacement:
+## Set the system
 
-1. **Ground it.** One line each: the product's unique mechanism; the audience's real scene (who, where, under what light); its cultural home; what this first surface must prove. Name the page this category always ships and its predictable opposite; both are the rut.
-2. **Find a reference the audience recognizes.** A publication, sign, package, or notation may suggest how to organize the content. Start with the brief's direction when it supplies one. Explore alternatives only while a consequential visual choice remains open.
-3. **Choose by resonance.** Fuse at most two and name one signature move concretely ("service health drawn as a transit map", "a schedule set in a timetable's column rhythm"). A world that shows up only as a color scheme has not found its move.
-4. **Test the idea.** Swap in an unrelated product's name and content. If the composition still works unchanged, look for a stronger link to the product.
-5. **Spend boldness once.** Give the signature move room. Keep supporting controls familiar.
-6. **Truth binds claims, not demonstrations.** In greenfield work author illustrative content at full fidelity, label it synthetic, and list what to replace. Never invent prices, customers, benchmarks, or capabilities (D8).
+- **Color.** Choose the strategy first: restrained (tinted neutrals and one accent), committed (one color owns a third or more), full (three or four named roles) or drenched (the surface is the color). Tools start restrained. Color fills a region or marks one thing; it is not sprinkled. Light or dark follows the scene. Define roles: canvas, raised, ink, quiet ink, action, focus, selection, border, success, warning, danger, data. Build ramps in OKLCH with less chroma near white and black. Quiet text on a colored surface takes that surface's hue. Dark themes get their own steps, not an inversion.
+- **Type.** Tools and reading use one workhorse family or the system stack. A display face needs a reason in the subject and every glyph the language uses. The faces that appear first in your mind appear first in everyone's: try the real headline in three less expected ones. Serve a licensed file from the project. Without one, a system stack still has character: `Bahnschrift, "DIN Alternate"` industrial, `Optima, Candara` humanist, `Rockwell, "Roboto Slab"` slab, `"Avenir Next", Corbel` geometric.
+- **Measure.** Body 16 px, never under 14; functional text never under 11. Leading 1.5 to 1.7 for body, 1.05 to 1.25 for headings. Lines of 45 to 75 characters. Tracking no tighter than -0.04em. Tabular numerals for data.
+- **Space.** A 4 px base, more space above a heading than below it, unequal areas for unequal importance.
+- **What the browser draws** also follows the palette: selection, caret, focus ring, underline, scrollbar, placeholder, native controls.
 
-## Color strategy
+## Audit in a second pass
 
-Choose the strategy before the colors: **Restrained** (tinted neutrals plus one accent), **Committed** (one saturated color owns 30-60% of the surface), **Full palette** (3-4 named roles), **Drenched** (the surface is the color). Persuade and Experience may take the bolder ones; Operate's floor is Restrained. Color commits at region scale, not as scattered accents. Light or dark follows the scene sentence from step 1, never the category.
+Run `node scripts/look.mjs <page>`. It measures defects, lists the template signs it finds and prints the cold read. Remove each sign and look again. Restore it only if the page now says less.
 
-Build roles, not swatches: canvas and raised surfaces, ink and secondary ink, action, focus, selection, borders, success, warning, error, info, data series. Ramps in OKLCH: vary lightness, reduce chroma near white and black. On a colored surface derive secondary text from that surface's hue, never gray; prefer explicit colors to stacked alpha, which makes contrast depend on what sits behind. Tint neutrals toward the hue only when it creates cohesion. Dark themes get explicit elevation steps and lower chroma; never invert. Data needs lightness, shape, or label as well as hue.
+| If you see | Then |
+| --- | --- |
+| Three equal cards, or tiles that survive without their labels | Show the comparison, order or action behind them |
+| A small label above every heading, numbered sections, pills | Delete them; let the headings speak |
+| A status that never changes: "Live", a green dot, a version | Delete it |
+| Text about how the page works or was made | Write to the visitor or delete it |
+| Gradient, glow, glass, grid or noise backdrop, colored side stripe | Take it off and compare |
+| An icon in a tinted square over each title | Keep the title |
+| Everything centered and the same size | Align to one edge and let size follow importance |
+| Reveals on scroll, cards that lift | Keep motion that explains a change |
+| Slogans, "not X but Y", strings of dashes | One plain sentence a customer would say |
 
-## Type
+## Keep it and judge it
 
-- **Operate and Read** favor a system stack or one workhorse variable family. **Persuade and Experience** can borrow a display face from the subject's era, trade or culture. Justify the choice with a real headline and the glyphs the audience needs. Self-host an open-license display face.
-- **Hierarchy.** Combine weight, spacing and tone with a tighter type scale for dense work (1.125–1.2) or a wider one for reading and marketing (1.25–1.333, optionally fluid).
-- **Web type:** body 16px (floor 14), functional text never under 11px, body leading 1.5-1.7 (wider measure needs more), headings 1.1-1.25, measure 45-75ch, display at most 6rem and long headlines smaller, tracking no tighter than -0.04em, wide tracking only on short uppercase labels, never all-caps or justified body.
-- **Web wrapping:** `text-wrap: balance` on headings and short centered blocks, `text-wrap: pretty` on body (both progressive).
-- **Light on dark:** slightly more leading and tracking, one weight step up. Paragraph rhythm by spacing or first-line indent, not both. Tabular numerals for data.
+Record a new visual language in `DESIGN.md`: the material, the roles, when to use each component and what is still open. Token values live in one token file; `DESIGN.md` names that file and repeats no value.
 
-## Craft floor
-
-Check the built render, batched in one look.
-
-- **Contrast** per design.md; secondary text on color tinted from the surface.
-- **Depth:** shadows carry an offset and a soft blur; a zero-offset colored halo is decoration.
-- **Spacing:** tight groups, generous separation, more above a heading than below, a 4px-base scale (an 8-only scale misses the middle steps), `gap` for siblings. Read computed values. Squint test: primary, secondary, and groups still read in order.
-- **Browser surfaces:** theme what you did not draw, from the palette: `::selection`, `caret-color`, `accent-color`, `scrollbar-color`, `:focus-visible` ring, underline thickness and offset, tabular numerals, `::placeholder`. Theme native controls; do not replace them. It is the cheapest signal a page was built, not assembled.
-- **States and content:** hover, focus, disabled, loading, error, empty, with real content. Content is visible at rest: reveals enhance, never gate. Accessibility and focus order follow the visual sequence.
-- **Copy:** the product's language, plain and active, controls name their action. Avoid em-dash overuse, buzzwords, aphoristic cadence.
-
-## Tells of no decision
-
-Keep a familiar treatment when the brief, identity or task earns it. Check what each default would obscure.
-
-- **Structure.** If removing the labels leaves interchangeable icon cards, a hero and three boxes, or identical metric tiles, use the product's actual comparison, sequence or working action to organize the page.
-- **Surface.** Cream and italic serif, neon on black, glass, gradients, glows, accent rails and decorative grids can mask a missing hierarchy. Try the page without them. Keep data marks for real information.
-- **Type and motion.** Question decorative monospace, repeated uppercase kickers, blanket reveals and hover lifts. Use one coherent icon set. Give motion a specific state or relationship to explain.
-
-## Subtract first
-
-Remove a decorative treatment and repeat the task. Keep the comparison, status, frequent actions and accessible cues available. For a new restrained surface, start flat with one type family, three or four sizes and two or three weights. Add a component variant for a recurring role the existing set cannot express.
-
-## Persist and judge
-
-**Persist.** If a new visual language lacks an owner, record roles, type, elevation, components, usage and open decisions in `DESIGN.md` (A3). Keep every token value, sizes and ratios included, in its existing owner or a new token file; DESIGN.md names that owner and repeats no value. Generate platform themes from that owner when targets share roles.
-
-**Inspect the running surface** in its supported themes. On web, sample compact, medium and wide viewports (for example 390, 768 and 1280 px) and the layout transitions between them. On native, use the target window or simulator with enlarged text, safe areas and the on-screen keyboard where applicable.
-
-1. **Blur it:** the primary action and the three most important things stay identifiable.
-2. **Remove color:** the hierarchy survives in grayscale.
-3. **Stress it:** longest label, empty list, one row and hundreds, an error.
-4. **Compare** variants only if the choice is still open. Use a sketch or focused render that exposes the difference. Claim a speed gain only if timed on the task.
-5. **Subtract:** remove one more decoration; if the screen still reads as complete, it was not needed.
-
-These show a composition communicates; whether it is beautiful still needs a person looking at it.
+Also look at 320 px and at the widths between 390 and 1280, in every theme, with the longest and the emptiest content. The drawing must still read on the smallest one. A cold read shows whether a composition communicates. Whether it is beautiful needs a person, so show it.

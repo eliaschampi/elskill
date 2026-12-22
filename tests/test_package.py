@@ -115,6 +115,31 @@ class PackageTests(unittest.TestCase):
         self.entry.write_text(ENTRY + "\n- **A2.** Second.\n- **A3.** Third.\n")
         self.assertEqual(checker.check(self.root), [])
 
+    def test_a_retired_rule_fills_its_gap_and_cannot_come_back(self):
+        readme = self.root / "README.md"
+        retired = "Rule IDs (`A1`–`A3`) exist.\n\n## Retired rule IDs\n\n| ID | Now |\n| --- | --- |\n| `A2` | A1 |\n"
+        readme.write_text(retired)
+        self.entry.write_text(ENTRY + "\n- **A3.** Third.\n")
+        self.assertEqual(checker.check(self.root), [])
+        readme.write_text(retired.replace("## Retired rule IDs", "## Another table"))
+        self.assertTrue(self.errors_mentioning("A2"))
+        readme.write_text(retired)
+        self.entry.write_text(ENTRY + "\n- **A3.** Third.\n- **A2.** Reused.\n")
+        self.assertTrue(self.errors_mentioning("A2: retired"))
+        self.entry.write_text(ENTRY + "\n- **A3.** Third, see A2.\n")
+        self.assertTrue(self.errors_mentioning("A2: referenced"))
+        self.entry.write_text(ENTRY + "\n- **A3.** Third.\n")
+        (self.root / "record.md").write_text("In 0.7.0 this followed A2.\n")
+        self.assertEqual(checker.check(self.root), [])
+        (self.root / "record.md").write_text("Follows A12.\n")
+        self.assertTrue(self.errors_mentioning("A12: referenced"))
+
+    def test_any_bold_id_defines_and_plain_text_cites(self):
+        self.entry.write_text(ENTRY + "\n1. **Find the owner (A2, A3)** as A1 says.\n")
+        self.assertEqual(checker.check(self.root), [])
+        self.entry.write_text(ENTRY + "\n1. **Find the owner (A2)** and **again (A2).**\n")
+        self.assertTrue(self.errors_mentioning("A2: defined 2 times"))
+
     def test_readme_range_must_match_defined_rules(self):
         readme = self.root / "README.md"
         readme.write_text("Rule IDs (`A1`–`A1`) exist.\n")
@@ -134,7 +159,7 @@ class BudgetTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             skill = Path(temporary) / "el"
             shutil.copytree(ROOT / "el", skill)
-            with (skill / "references/structure.md").open("a") as file:
+            with (skill / "references/code.md").open("a") as file:
                 file.write("\n[Missing](missing.md#heading)\n")
             result = subprocess.run(["sh", str(skill / "scripts/lint.sh")], capture_output=True, text=True)
             self.assertNotEqual(result.returncode, 0)
@@ -145,7 +170,11 @@ class BudgetTests(unittest.TestCase):
             skill = Path(temporary) / "el"
             shutil.copytree(ROOT / "el", skill)
             command = ["sh", str(skill / "scripts/lint.sh")]
-            limits = {skill / "SKILL.md": 8_000, skill / "references/structure.md": 16_000}
+            limits = {skill / "SKILL.md": 5_400, skill / "references/go.md": 12_000}
+            # Leave room for both files at their limit inside the route budget.
+            for name in ("backend.md", "design.md", "svelte.md"):
+                path = skill / "references" / name
+                path.write_bytes(path.read_bytes()[:4_000] + b"\n## Contents\n")
             for path, limit in limits.items():
                 size = path.stat().st_size
                 self.assertLessEqual(size, limit)
@@ -162,6 +191,17 @@ class BudgetTests(unittest.TestCase):
                     path.write_bytes(control_bytes)
                     self.assertNotEqual(result.returncode, 0)
                     self.assertIn(f"FAIL {path.name} exceeds", result.stdout)
+
+    def test_lint_rejects_a_route_that_no_longer_fits(self):
+        with tempfile.TemporaryDirectory(prefix="elskill-route-") as temporary:
+            skill = Path(temporary) / "el"
+            shutil.copytree(ROOT / "el", skill)
+            for name in ("runtime.md", "go.md", "c.md"):
+                path = skill / "references" / name
+                path.write_bytes(path.read_bytes().ljust(11_000))
+            result = subprocess.run(["sh", str(skill / "scripts/lint.sh")], capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("FAIL SKILL.md with the three largest references exceeds", result.stdout)
 
 
 class InstallerTests(unittest.TestCase):

@@ -19,7 +19,10 @@ class ProbeTests(unittest.TestCase):
                 path.write_text(content)
             return subprocess.check_output(["sh", str(PROBE), directory], text=True)
 
-    def test_driver_manifests_route_to_postgres(self):
+    def hints(self, output):
+        return set(output.split("read-if-touched:")[-1].split())
+
+    def test_driver_manifests_name_postgres(self):
         for manifest, content in (
             ("package.json", '{"dependencies":{"pg":"8"}}'),
             ("pyproject.toml", '[project]\ndependencies = ["psycopg[binary]>=3"]'),
@@ -30,7 +33,8 @@ class ProbeTests(unittest.TestCase):
             with self.subTest(manifest=manifest):
                 output = self.probe({manifest: content})
                 self.assertIn(f"manifests: ./{manifest}", output)
-                self.assertIn("postgres.md", output)
+                self.assertIn("database: PostgreSQL", output)
+                self.assertIn("backend.md", self.hints(output))
 
     def test_root_manifest_survives_the_scan_limit(self):
         files = {f"module-{n}/Gemfile": 'gem "sqlite3"' for n in range(12)}
@@ -39,7 +43,7 @@ class ProbeTests(unittest.TestCase):
         manifests = next(line for line in output.splitlines() if line.startswith("manifests:"))
         self.assertEqual(len(manifests.split()[1:]), 12)
         self.assertIn("./package.json", manifests.split())
-        self.assertIn("postgres.md", output)
+        self.assertIn("database: PostgreSQL", output)
 
     def test_generic_sql_or_migrations_do_not_imply_postgres(self):
         for files in (
@@ -54,7 +58,7 @@ class ProbeTests(unittest.TestCase):
                 output = self.probe(files)
                 name = next(iter(files))
                 self.assertIn("migrations: ./migrations" if "/" in name else f"manifests: ./{name}", output)
-                self.assertNotIn("postgres.md", output)
+                self.assertNotIn("database: PostgreSQL", output)
 
     def test_prisma_provider_controls_postgres_hint(self):
         for provider in ("sqlite", "postgresql"):
@@ -63,15 +67,14 @@ class ProbeTests(unittest.TestCase):
                     "package.json": '{"dependencies":{"prisma":"*"}}',
                     "prisma/schema.prisma": f'datasource db {{\n  provider = "{provider}"\n}}',
                 })
-                self.assertEqual("postgres.md" in output, provider == "postgresql")
+                self.assertEqual("database: PostgreSQL" in output, provider == "postgresql")
 
-    def test_kysely_hint_uses_the_detected_framework(self):
+    def test_kysely_implies_a_server(self):
         for framework in ("react", "@sveltejs/kit"):
             with self.subTest(framework=framework):
                 package = {"dependencies": {"kysely": "*", framework: "*"}}
                 output = self.probe({"package.json": json.dumps(package)})
-                self.assertIn("backend.md", output)
-                self.assertEqual("sveltekit-kysely.md" in output, framework == "@sveltejs/kit")
+                self.assertIn("backend.md", self.hints(output))
 
     def test_instruction_files_for_each_agent(self):
         output = self.probe({"GEMINI.md": "# Rules\n", ".claude/rules/api.md": "# API\n", "package.json": "{}"})
@@ -88,7 +91,15 @@ class ProbeTests(unittest.TestCase):
             with self.subTest(manifest=manifest):
                 output = self.probe({"apps/editor/pubspec.yaml": manifest})
                 self.assertIn("./apps/editor/pubspec.yaml", output)
-                self.assertEqual("design.md" in output, flutter)
+                self.assertEqual({"design.md", "native.md"} <= self.hints(output), flutter)
+
+    def test_native_toolkits_and_declared_versions(self):
+        output = self.probe({"Cargo.toml": '[dependencies]\ngpui = "=0.3.0"\nserde = { version = "1.0", features = ["derive"] }\ntokio.workspace = true\n'})
+        self.assertIn("rust: tokio serde@1.0 gpui@=0.3.0", output)
+        self.assertTrue({"rust.md", "design.md", "native.md"} <= self.hints(output))
+        output = self.probe({"package.json": '{"exports":{"svelte":"./dist/index.js"},"devDependencies":{"svelte":"^5.56.4","@sveltejs/kit":"~2.70.3"}}'})
+        self.assertIn("node: @sveltejs/kit@~2.70.3 svelte@^5.56.4", output)
+        self.assertNotIn("native.md", output)
 
     def test_cli_manifest_does_not_imply_server(self):
         output = self.probe({"Cargo.toml": '[dependencies]\ntokio = "1"'})

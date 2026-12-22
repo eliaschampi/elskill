@@ -1,0 +1,217 @@
+{
+	"now": "10:40",
+	"opens": "08:00",
+	"closes": "13:00",
+	"therapists": [
+		{
+			"id": "rq",
+			"name": "Rocío Quispe"
+		},
+		{
+			"id": "jm",
+			"name": "Julián Mamani"
+		},
+		{
+			"id": "ab",
+			"name": "Andrea Bustamante Zegarra"
+		},
+		{
+			"id": "tv",
+			"name": "Teresa Vilca"
+		}
+	],
+	"appointments": [
+		{
+			"id": 1,
+			"therapist": "rq",
+			"at": "08:00",
+			"minutes": 30,
+			"person": "Óscar Chávez",
+			"state": "done"
+		},
+		{
+			"id": 2,
+			"therapist": "rq",
+			"at": "08:30",
+			"minutes": 60,
+			"person": "Lucía Paredes",
+			"state": "done"
+		},
+		{
+			"id": 3,
+			"therapist": "rq",
+			"at": "09:30",
+			"minutes": 30,
+			"person": "Hernán Salas",
+			"state": "done"
+		},
+		{
+			"id": 4,
+			"therapist": "rq",
+			"at": "10:00",
+			"minutes": 30,
+			"person": "Milagros Condori",
+			"state": "in_session",
+			"arrived": "09:52",
+			"started": "10:21"
+		},
+		{
+			"id": 5,
+			"therapist": "rq",
+			"at": "10:30",
+			"minutes": 30,
+			"person": "Eduardo Tapia",
+			"state": "waiting",
+			"arrived": "10:22"
+		},
+		{
+			"id": 6,
+			"therapist": "rq",
+			"at": "11:00",
+			"minutes": 60,
+			"person": "María del Carmen Rodríguez de la Torre",
+			"state": "waiting",
+			"arrived": "10:35"
+		},
+		{
+			"id": 7,
+			"therapist": "rq",
+			"at": "12:00",
+			"minutes": 30,
+			"person": "Iván Huamaní",
+			"state": "booked"
+		},
+		{
+			"id": 8,
+			"therapist": "jm",
+			"at": "08:00",
+			"minutes": 60,
+			"person": "Patricia Flores",
+			"state": "done"
+		},
+		{
+			"id": 9,
+			"therapist": "jm",
+			"at": "09:00",
+			"minutes": 30,
+			"person": "Raúl Cáceres",
+			"state": "no_show"
+		},
+		{
+			"id": 10,
+			"therapist": "jm",
+			"at": "10:00",
+			"minutes": 60,
+			"person": "Sonia Gutiérrez",
+			"state": "in_session",
+			"arrived": "09:55",
+			"started": "10:01"
+		},
+		{
+			"id": 11,
+			"therapist": "jm",
+			"at": "11:30",
+			"minutes": 30,
+			"person": "Diego Zea",
+			"state": "booked"
+		},
+		{
+			"id": 12,
+			"therapist": "jm",
+			"at": "12:00",
+			"minutes": 60,
+			"person": "Carmen Luna",
+			"state": "booked"
+		},
+		{
+			"id": 13,
+			"therapist": "ab",
+			"at": "08:30",
+			"minutes": 30,
+			"person": "Felipe Rosas",
+			"state": "done"
+		},
+		{
+			"id": 14,
+			"therapist": "ab",
+			"at": "09:00",
+			"minutes": 60,
+			"person": "Nora Linares",
+			"state": "done"
+		},
+		{
+			"id": 15,
+			"therapist": "ab",
+			"at": "10:00",
+			"minutes": 30,
+			"person": "Beatriz Oporto",
+			"state": "done"
+		},
+		{
+			"id": 16,
+			"therapist": "ab",
+			"at": "10:30",
+			"minutes": 30,
+			"person": "Alonso Begazo",
+			"state": "in_session",
+			"arrived": "10:20",
+			"started": "10:31"
+		},
+		{
+			"id": 17,
+			"therapist": "ab",
+			"at": "11:00",
+			"minutes": 30,
+			"person": "Gladys Arce",
+			"state": "booked"
+		},
+		{
+			"id": 18,
+			"therapist": "ab",
+			"at": "12:30",
+			"minutes": 30,
+			"person": "Renzo Valdivia",
+			"state": "booked"
+		},
+		{
+			"id": 19,
+			"therapist": "tv",
+			"at": "08:00",
+			"minutes": 30,
+			"person": "Elena Málaga",
+			"state": "done"
+		},
+		{
+			"id": 20,
+			"therapist": "tv",
+			"at": "09:00",
+			"minutes": 30,
+			"person": "Martín Pinto",
+			"state": "done"
+		},
+		{
+			"id": 21,
+			"therapist": "tv",
+			"at": "10:30",
+			"minutes": 60,
+			"person": "Yolanda Ccama",
+			"state": "booked"
+		},
+		{
+			"id": 22,
+			"therapist": "tv",
+			"at": "11:30",
+			"minutes": 30,
+			"person": "Jorge Neyra",
+			"state": "booked"
+		},
+		{
+			"id": 23,
+			"therapist": "tv",
+			"at": "12:00",
+			"minutes": 60,
+			"person": "Valeria Sanz",
+			"state": "booked"
+		}
+	]
+}

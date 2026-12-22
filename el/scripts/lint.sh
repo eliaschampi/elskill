@@ -1,6 +1,7 @@
 #!/bin/sh
 # el lint: maintainer guard for this skill. Run after any edit: sh scripts/lint.sh
-# Checks frontmatter, token budget, link integrity, reference TOCs, and rule-ID coverage.
+# Checks frontmatter, routing, reference TOCs and context budgets. scripts/check.py in the
+# repository owns links, headings and rule IDs.
 dir=$(cd "$(dirname "$0")/.." && pwd)
 skill="$dir/SKILL.md"
 fail=0
@@ -19,57 +20,40 @@ printf '%s' "$name" | grep -Eq '^[a-z0-9-]{1,64}$' && ok "name charset" || bad "
 printf '%s' "$name" | grep -Eiq 'anthropic|claude' && bad "name contains a reserved word"
 dl=${#desc}
 [ "$dl" -gt 0 ] && [ "$dl" -le 1024 ] && ok "description $dl/1024 chars (portable cap)" || bad "description length $dl (need 1-1024)"
-printf '%s' "$desc" | grep -q '[<>]' && bad "description contains angle brackets (render as &lt; &gt;)"
+printf '%s' "$desc" | grep -q '[<>]' && bad "description contains angle brackets"
 printf '%s' "$desc" | grep -Eiq '(^| )(I|you) ' && bad "description must be third person"
 
-body_lines=$(wc -l < "$skill" | tr -d ' ')
-[ "$body_lines" -lt 500 ] && ok "SKILL.md $body_lines lines (<500)" || bad "SKILL.md $body_lines lines (>=500)"
-
-# links: every reference is routed from SKILL.md, every link resolves
+# Every reference is routed from SKILL.md and every link in either resolves.
 for f in "$dir"/references/*.md; do
   b=$(basename "$f")
   grep -q "references/$b" "$skill" && ok "routed: $b" || bad "orphan reference (not linked from SKILL.md): $b"
   lines=$(wc -l < "$f" | tr -d ' ')
   [ "$lines" -gt 100 ] && ! grep -q '^## Contents' "$f" && bad "$b has $lines lines but no '## Contents'"
 done
-grep -o 'references/[A-Za-z0-9._-]*\.md' "$skill" | sort -u | while read -r l; do
+grep -Eo '(references|scripts)/[A-Za-z0-9._-]+\.(md|sh|mjs)' "$skill" | sort -u | while read -r l; do
   [ -f "$dir/$l" ] || { printf 'FAIL dead link: %s\n' "$l"; exit 1; }
 done || fail=1
-# Check cross-reference files here. The package checker also resolves their heading IDs.
 grep -Eho '\]\([A-Za-z0-9._/-]+\.md(#[^)]*)?\)' "$dir"/references/*.md | sed 's/^](//;s/[#)].*$//' | sort -u | while read -r l; do
   [ -f "$dir/references/$l" ] || { printf 'FAIL dead cross-link: %s\n' "$l"; exit 1; }
 done || fail=1
-
-# rule IDs: each defined exactly once across SKILL.md + references
-chk() {
-  p=$1; max=$2; n=1; missing=''
-  while [ "$n" -le "$max" ]; do
-    c=$(cat "$skill" "$dir"/references/*.md | grep -oE "\*\*$p$n\. " | wc -l | tr -d ' ')
-    [ "$c" -eq 1 ] || missing="$missing $p$n(x$c)"
-    n=$((n + 1))
-  done
-  [ -z "$missing" ] && ok "rules ${p}1-${p}${max} each defined once" || bad "rule IDs wrong:$missing"
-}
-chk A 25; chk B 47; chk D 50
 
 # SKILL.md loads on every use and each reference on its route, so growth is a stated decision.
 # Raise a budget only with a reason recorded in SOURCES.md (A17), never to make a new line fit.
 # Count the complete file, rounding up at four bytes per estimated token.
 printf '\ncontext budgets (estimated tokens)\n'
-for f in "$skill" "$dir"/references/*.md; do
-  name=$(basename "$f")
-  limit=4000
-  [ "$f" = "$skill" ] && limit=2000
-  if bytes=$(wc -c < "$f"); then
-    estimate=$(( (bytes + 3) / 4 ))
-    if [ "$estimate" -le "$limit" ]; then
-      ok "$name ~$estimate/$limit"
-    else
-      bad "$name exceeds its budget (~$estimate/$limit)"
-    fi
-  else
-    bad "could not measure $name"
-  fi
+tokens() { bytes=$(wc -c < "$1") || return 1; printf '%s' $(( (bytes + 3) / 4 )); }
+limit() { [ "$2" -le "$3" ] && ok "$1 ~$2/$3" || bad "$1 exceeds its budget (~$2/$3)"; }
+entry=$(tokens "$skill") && limit SKILL.md "$entry" 1350 || bad "could not measure SKILL.md"
+sizes=''
+for f in "$dir"/references/*.md; do
+  size=$(tokens "$f") || { bad "could not measure $(basename "$f")"; continue; }
+  limit "$(basename "$f")" "$size" 3000
+  sizes="$sizes$size
+"
 done
+# SKILL.md sends one step to at most three references: even the three largest must fit together.
+route=$(printf '%s' "$sizes" | sort -rn | head -n 3 | awk -v entry="$entry" '{ sum += $1 } END { print sum + entry }')
+limit "SKILL.md with the three largest references" "$route" 8500
+
 [ "$fail" -eq 0 ] && printf '\nPASS\n' || printf '\nFAILED\n'
 exit "$fail"

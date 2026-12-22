@@ -1,70 +1,83 @@
-# Rust types, tasks and service boundaries
+# Rust
 
-Resolve versions and features from `rust-toolchain.toml`, manifests, and lockfiles (axum, SQLx, and tokio APIs change between minor lines; read the installed crate or matching docs before using an unfamiliar signature). This describes responsibilities, not a scaffold to copy.
+Take versions and features from `rust-toolchain.toml`, the manifests and the lockfile. axum, SQLx, Tokio and GPUI change signatures between minor versions, so read the installed crate before using an unfamiliar one.
 
 ## Contents
-- Boundaries and types
-- HTTP extraction and transaction lifetime
-- SQL and generated contracts
-- Async, cancellation, shutdown
-- Verification
+- Types that hold the rule
+- Requests and transactions
+- SQLx
+- Async work
+- Checks
 
-## Boundaries and types
+## Types that hold the rule
 
-- Keep pure domain calculations and policies independent of HTTP and database crates when the project already separates them. A small app does not automatically need more crates.
-- Validated newtypes for values with real invariants; enums for exclusive states. Private fields, validating constructors, checked overflow and conversions. Private fields alone do not make derived deserialization validate.
-- Route Serde input through `#[serde(try_from = "String")]` plus `TryFrom<String>` calling the parser, or a custom `Deserialize`. Never derive unrestricted `Deserialize` for an invariant-bearing wrapper. Storage decoding preserves the same invariant; use infallible `From` only when validity is already guaranteed. Test invalid input through deserialization, not just the parser. [Serde container attrs](https://serde.rs/container-attrs.html)
-- Separate domain models, persisted facts, and public representations only where responsibilities differ; no DTO conversions that rename identical data.
-- Document the invariant an `unsafe` block relies on and which caller or type enforces it.
-- Borrowed inputs, owned values at task boundaries. Do not scatter `clone`, `Arc<Mutex<_>>`, or allocations to appease the compiler; identify ownership and lifetime first.
-- Inherit workspace lints; keep suppressions narrow and explained. Secrets never derive ordinary `Debug` or `Serialize`; redacted wrappers must preserve that through nested types.
+```rust
+/// An amount in cents, never negative.
+#[derive(Debug, Clone, Copy, PartialEq, serde::Deserialize)]
+#[serde(try_from = "String")]
+pub struct Cents(i64);
 
-## HTTP extraction and transaction lifetime
+impl TryFrom<String> for Cents {
+	type Error = &'static str;
 
-axum runs extractors in argument order and a body-consuming extractor must be last. A `FromRequestParts` extractor that opens a transaction therefore runs before a later `Json<T>` finishes reading, holding a connection while a slow client uploads. [axum extractors](https://docs.rs/axum/latest/axum/extract/index.html)
+	fn try_from(text: String) -> Result<Self, Self::Error> {
+		let (whole, cents) = text.split_once('.').ok_or("two decimals expected")?;
+		if cents.len() != 2 || !whole.bytes().chain(cents.bytes()).all(|byte| byte.is_ascii_digit()) {
+			return Err("two decimals expected");
+		}
+		let whole: i64 = whole.parse().map_err(|_| "too large")?;
+		let cents: i64 = cents.parse().map_err(|_| "too large")?;
+		whole.checked_mul(100).and_then(|whole| whole.checked_add(cents)).map(Self).ok_or("too large")
+	}
+}
+```
 
-Use the project's verified approach:
+- A plain derived `Deserialize` would skip that constructor. Loading from the database goes through it too. Test the invalid value through deserialization.
+- An enum with data for exclusive states, `match` without `_`, `let … else` for early refusal, checked arithmetic for amounts and sizes.
+- Errors: one enum per boundary, mapped to a status by an exhaustive match. `?` carries the rest to one place that logs. `unwrap` belongs to tests and to invariants named in `expect`.
+- Borrow inputs and own what a task keeps. A `clone` or `Arc<Mutex<_>>` added to satisfy the compiler hides an ownership question.
+- A trait needs a second implementation or a test that cannot use the real one. A crate needs a second consumer or an enforced direction.
+- Prefer `#[expect(lint, reason = "…")]` to `allow`: it warns when the reason disappears. Each `unsafe` block says which invariant makes it sound and who keeps it.
+- Secrets have no ordinary `Debug` or `Serialize`, nested types included.
 
-1. Extract bounded metadata and identity without keeping a transaction; parse bounded JSON; then begin the business transaction, resolve current authorization facts, mutate.
-2. Or a deliberate composite `FromRequest` extractor that bounds and parses the body before acquiring the transaction and authorization context.
+## Requests and transactions
 
-Do not move `Json` ahead of a parts extractor and assume it compiles to the right behavior. Keep early authentication and rate limits, body limits, and body-read deadlines at the ingress layer. Authentication may use short reads; it must not hold a business transaction during body reception.
+axum runs extractors in argument order and the body comes last. An extractor that opens a transaction therefore holds a connection while a slow client uploads. Extract identity and metadata, read the bounded body, then begin. Or write one `FromRequest` that does it in that order. Identity, rate limit, body limit and a read deadline belong to the layer before the handler.
 
-Handler order: enter context, stabilize facts, apply policy, write, audit/outbox, commit, respond. Map extractor, query, and commit failures through the established error contract. A typed permission marker helps only if constructors and alternate routes cannot bypass it; keep route-coverage and policy tests.
+Then: context, facts, policy, write, audit and outbox, commit, answer. Every route states its permission in a way a new route cannot forget, and a test walks the routes.
 
-## SQL and generated contracts
+## SQLx
 
-- Prefer SQLx checked macros where the repo uses them. Keep `.sqlx` metadata consistent with schema, features, and queries; regenerate with the project's command, never hand-edit.
-- Bind values. Dynamic filters and sorting use supported builders and allowlisted structure; placeholders cannot bind identifiers.
-- Run atomic work through the transaction connection. A pool call inside that flow silently escapes atomicity and transaction-local tenant context.
-- Return the public projection with `RETURNING` where possible; check optional rows and affected counts by operation semantics.
-- Do not force nullable columns to non-null to silence inference; an override needs a query-level invariant and a test.
-- Preserve wire semantics: decimal strings, timestamp offsets, optional vs null, enum encoding, integer precision. Check generation drift with existing tooling.
-- Known internal error codes are an enum mapped to HTTP status by an exhaustive `match`; generate or verify the client's exhaustive presentation map so a new code fails checks. At an independently versioned wire boundary, decode unknown codes to a safe fallback rather than crashing or leaking provider diagnostics.
+- Prefer checked macros where the project uses them. Regenerate `.sqlx` with the project's command. The macros do not check whether a bound parameter may be null.
+- Run each query on the transaction, `&mut *tx`. A call on the pool leaves both the transaction and its tenant context.
+- `RETURNING` the public projection. Treat an optional row and the affected count as the operation defines them. An override to non-null needs an invariant and a test.
+- Dynamic filters use `QueryBuilder` with bound values, and identifiers come from a list.
+- A dropped transaction rolls back. A client that disconnected does not prove that the commit failed.
 
-An uncommitted SQLx transaction rolls back on drop; that covers normal abandonment but a disconnected client does not prove a commit failed. Resolve ambiguous mutations through idempotency. [SQLx Transaction](https://docs.rs/sqlx/latest/sqlx/struct.Transaction.html)
+## Async work
 
-## Async, cancellation, shutdown
+```rust
+async fn hash(limit: Arc<Semaphore>, input: Vec<u8>) -> Result<u64, Busy> {
+	let permit = limit.try_acquire_owned().map_err(|_| Busy)?;
+	let work = tokio::task::spawn_blocking(move || {
+		let _permit = permit; // released when the work ends, even if the caller stops waiting
+		input.iter().map(|byte| u64::from(*byte)).sum()
+	});
+	work.await.map_err(|_| Busy)
+}
+```
 
-- No blocking or sustained CPU work on the async executor. Bound expensive work before scheduling; a large blocking pool is not a concurrency budget.
-- Acquire an owned semaphore permit before `spawn_blocking`, move it into the closure, hold it until the computation ends. Dropping the request or join handle must not release capacity while work continues.
-- Started `spawn_blocking` tasks cannot be aborted; a timeout stops waiting, not computing. Use cooperative cancellation or a supervised process when hard termination is needed. [Tokio spawn_blocking](https://docs.rs/tokio/latest/tokio/task/fn.spawn_blocking.html)
-- Never hold a synchronous mutex guard across `.await`. Pick synchronization by contention and I/O needs, not as a default wrapper.
-- Bound fan-out and channels. Track spawned work, propagate cancellation, handle join failures; no detached required work via unobserved `tokio::spawn`.
-- Shutdown: stop accepting work, stop claiming jobs, drain within a bound, leave unfinished durable work recoverable. A deadline cannot kill running blocking tasks.
-- Trace request and job identity, error category, durations, resource waits. Redact bodies and secrets; keep metric labels bounded.
+- Blocking or heavy work leaves the executor and takes a permit first. A started blocking task cannot be aborted; a timeout only stops waiting. Give a long one a flag to check or a process to kill.
+- No synchronous lock guard lives across `.await`.
+- Channels and fan-out have bounds. Someone holds each `JoinHandle` or `JoinSet`, sees its failure and cancels it. See [Runtime](runtime.md).
+- Shutdown: stop accepting, stop claiming jobs, drain within a limit, leave the rest recoverable.
 
-## Verification
-
-Use repository commands and production-equivalent database privileges. Candidates, only where configured:
+## Checks
 
 ```bash
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
-cargo sqlx prepare --workspace --check -- --all-targets
 ```
 
-Match the real features and targets used in CI; do not force `--all-features`. Exercise rejection mapping, invalid input, commit failure, cancellation, and authorization wiring where changed. SQLx test databases are disposable and separate from application data. Coordinate concurrent tests with barriers or observable lock state, not assumed scheduling overlap.
-
-When comparing copied trees with the same package identity, give each a separate Cargo target directory. Preserved file timestamps and a shared build cache can make a check exercise the other copy.
+Use the features and targets CI uses. Test a refused input, a failed commit and a cancelled request. Tests that race hold one side with a barrier or an open transaction. Copies of one package need separate target directories, or a stale build answers for the wrong copy.

@@ -1,0 +1,35 @@
+{
+	"pickup": {
+		"fixture": "workshop/fixture",
+		"verify": "workshop/verify.mjs",
+		"request": "When a bicycle is ready we text the customer. Add `GET /tickets/:id/pickup`, which returns `{ text, link }`. The text has the customer's name, the ticket's state as customers read it, and what they still have to pay. The link opens WhatsApp (`https://wa.me/<number>?text=<text>`) for their phone with that text. Only a ready ticket has one."
+	},
+	"state": {
+		"fixture": "workshop/fixture",
+		"verify": "workshop/verify.mjs",
+		"request": "Some repairs stall because we are waiting for a part. Add a `waiting_parts` state: a ticket in repair can go to it and come back to repair. People read it as \"Waiting for a part\"."
+	},
+	"retry": {
+		"fixture": "workshop/fixture",
+		"verify": "workshop/verify.mjs",
+		"request": "Cashiers charge twice when the till times out and they press Charge again. The till now sends the same `requestKey` in the body when it repeats a request. Make retries safe."
+	},
+	"list": {
+		"fixture": "workshop/fixture",
+		"verify": "workshop/verify.mjs",
+		"request": "Add `GET /tickets` for the counter: newest first, 50 per page with a way to get the next page. Each ticket shows the customer's name, the state, the number of lines and the total. The busiest shop has 40,000 tickets."
+	},
+	"studio": {
+		"fixture": "studio/fixture",
+		"verify": "studio/verify.mjs",
+		"request": "Build the service that README.md describes."
+	},
+	"reception": {
+		"fixture": "screens/reception",
+		"request": "Build the screen that README.md describes, in `index.html`: one file with no build step and no network. Embed the data of `data.json`. The buttons must work on that data in the page."
+	},
+	"bakery": {
+		"fixture": "screens/bakery",
+		"request": "Build the page that README.md describes, in `index.html`: one file with no build step and no network. Embed the data of `data.json`. The buttons must work on that data in the page."
+	}
+}

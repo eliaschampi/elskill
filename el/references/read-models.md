@@ -1,43 +1,41 @@
-# Read models: reports, dashboards, activity
+# Read models
 
-For a screen that reads more than it writes: a report, a chart, a dashboard, a period summary, an export, an activity or audit view. Integrity stays in backend.md (B6, B7, B40-B43) and screen rules in design.md (D10, D13-D15); this file is how they combine.
+For screens that read more than they write: reports, charts, dashboards, exports, activity and audit views. Facts stay in [Backend](backend.md); screens follow [Design](design.md).
 
-## Decide before building
+## Decide first
 
-| Question | Answer |
+| Question | Answer needed |
 | --- | --- |
-| Whose question is it | Name the reader and the decision they take with it. No reader, no report. |
-| What composes each figure | Every figure is the sum of rows the reader can open. A total that cannot be opened is a defect. |
-| Which period | Business time zone and period bounds have one domain owner; queries receive bounds as parameters. |
-| What volume | Rows per period at the size the product must serve, and the budget for the first page and for each block. |
-| Who may read | The permission that already reads the underlying facts, in the same scope. A new permission needs a reader the existing ones cannot describe. |
+| Who asks, and what will they decide with it? | No reader, no report |
+| What is each figure made of? | Rows the reader can open. A total nobody can open is a defect |
+| Which period? | One owner for the business zone and its bounds; queries receive bounds |
+| How much data? | Rows per period at the size the product must serve, and a budget for the first page |
+| Who may read it? | The permission that already reads those facts, in the same scope |
 
-## The read side
+## Read side
 
-1. **Aggregate where the data lives.** One statement per block returns rows already grouped, ordered, and filled for empty periods. Server code maps rows to the contract; the client draws. No summing, grouping, sorting, or gap-filling in a handler loop or in the browser.
-2. **Ship data, not prose.** Exact figures in stated units; a state as a key (with its label and tone when the server owns the copy); a difference as its own type (balanced, short by an amount, over by an amount). Never a sign, a suffix, or a word that a consumer must parse out of a formatted string. Server-worded rows are for text that must print identically on several outputs.
-3. **One selector per period.** Detail, day, and month read the same facts through the same predicate, so totals agree by construction. Prove it with a test: month equals the sum of its days equals the sum of its details.
-4. **Comparison travels with the series.** The total and the same total for the previous equal period come from the server.
-5. **A stored aggregate is the last remedy, in this order:** the index the plan needs; a query that starts from the small side; a row the database writes when a period closes and can no longer change; partitioning. Never a counter the application maintains, never a cache without an invalidation owner (B7, B43).
-6. **Measure at volume** with the production role and a generic plan before the item closes (A24, B42); record the workload and the number.
-7. **An export is the report's own rows:** the same query, bounded, safe against spreadsheet formulas, and recorded when the data is sensitive.
+1. **Add where the data lives.** One statement per block returns rows grouped, ordered and filled for empty periods. The server maps, the client draws. Nobody sums in a handler or a browser. Blocks that must agree read one snapshot.
+2. **Send data, not prose.** Exact figures with units, states as keys, a difference as its own type (balanced, short by, over by). Never a sign or word the client must parse.
+3. **One predicate per period.** Detail, day and month use the same one, and a test proves that they add up to each other.
+4. **The comparison travels along:** the same figure for the previous equal period comes from the server.
+5. **Store an aggregate last.** First the index the plan needs, then a query that starts from the small side, then a row written when a period closes for good, then partitions. Never a counter the application maintains.
+6. **Measure at real volume** with the production role and a generic plan, and record both.
+7. **An export runs the report's own query,** bounded, with cells protected from spreadsheet formulas, and leaves a record when the data is sensitive.
 
-## Activity and audit views
+## Activity and audit
 
-- Actions are a closed set. Each has exactly one human sentence built from typed data, so adding an action without its wording fails a static check (the pattern of D29).
-- Record who, acting as what, when, in which scope, about which object (kind and identifier), and the data of the sentence. Never a secret. Append-only by privilege, not by convention (B6).
-- Index the three questions people ask: the tenant's timeline, one actor's, one object's.
-- **"Not done" is derived, never stored.** Obligations that facts create (opened and not closed, sent and not received, flagged and not reviewed) come from one query and disappear when the settling fact is inserted. No task table, no "mark as done".
+- Actions are a closed set. Each has one sentence built from typed data, so an action without its wording fails a check.
+- Record who, in which role, when, in which scope and about what. No secrets. Privileges make it append-only.
+- Index the three questions people ask: this tenant, this person, this object.
+- **"Not done" is derived.** What was opened and not closed, or sent and not received, comes from one query and disappears when the fact arrives. No task table, no "mark as done".
 
-## Screen shape
+## Screen
 
-- Summary that answers the question, then filters that live in the URL, then one table, then the drill-down. A chart sits above the table of the same data and a mark opens its rows; a chart without its table has not earned its place (D13).
-- A few charts per page, one question each, stated in its title. Use the design system's chart primitives before adding a library (A15, D48).
-- Exceptions first: rows that need attention are marked and reachable without scrolling.
-- A period table lists every unit of the period, empty ones included; a missing day reads as missing data.
+- The answer first, then filters in the URL, then one table, then the detail. Exceptions are visible without scrolling.
+- A chart answers the question in its title, sits above the table of the same data, and its marks open their rows. Few per page.
+- A period lists every unit, empty ones included. A missing day reads as missing, not as zero.
+- Money and counts follow D15; stale figures show their time (D10).
 
-## Checks
+## Prove it
 
-- Totals reconcile across levels, by test.
-- A reader limited to one scope sees only its rows at every level, exports included.
-- First page and each block inside their budget at the target volume.
+Totals agree across levels. A reader of one scope sees only its rows at every level and in the export. Page and blocks meet the budget at volume.

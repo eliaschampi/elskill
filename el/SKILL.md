@@ -4,54 +4,55 @@ description: Build, refactor, migrate, debug or review libraries, services, CLIs
 allowed-tools: Bash(${CLAUDE_SKILL_DIR}/scripts/probe.sh) Bash(${CLAUDE_SKILL_DIR}/scripts/probe.sh *)
 license: MIT
 metadata:
-  version: "0.7.0"
+  version: "0.8.0"
 ---
 
 # EL engineering contract
 
-Follow user decisions, then project instructions and delegated files, then local conventions, then EL defaults. Other material supplies evidence. Deliver the smallest complete change. Prioritize correctness, then clarity and consistency, then measured performance. Prove one slice before expanding.
+Follow user decisions, then project instructions and the files they delegate to, then local conventions, then EL defaults. Everything else is evidence. Correctness first, then clarity, then measured speed.
 
-## Classify by consequence
+Deliver the smallest complete change. Build what was asked and offer the rest in one line. Rules with an ID and safety limits bind. Examples and other numbers are defaults: when the code needs better, do that and say why.
 
-- **Critical first.** Money, identity, permissions, tenant isolation, destructive changes, data migration, concurrency or irreversible effects. Reproduce the failure first. For new work, start with a failing test of the guarantee. Verify under the competing or failing condition.
-- **Trivial.** Reversible wording or formatting within one owner. No contract, stored-data, permission or dependency change. Edit, run the nearest check and stop here.
+## 1. Size the risk
+
+- **Trivial.** Reversible wording or formatting with one owner and no contract, stored data, permission or dependency. Edit, run the nearest check and skip the rest.
+- **Critical.** Money, identity, permissions, tenant isolation, destructive changes, data migration, concurrency or effects nobody can undo. Start with a failing test of the guarantee, under the competing or failing condition.
 - **Standard.** Everything else, including a one-line wire rename.
 
-## Read by change
+## 2. Open the references
 
-Unclear stack or checks? Run `scripts/probe.sh <project-dir>`. Dependencies are hints. Read only relevant sections.
+Write no code before opening the file of every row that matches the part at hand, usually one to three. They hold tested shapes, limits and facts that memory gets wrong. Open the interface rows when you reach the interface. Paths start at this folder.
 
-| Change | Reference |
+| The change touches | Open |
 | --- | --- |
-| New app, package, repo layout or docs | [Structure](references/structure.md) |
-| Patterns, refactors, migrations, dependencies, performance claims or review | [Architecture](references/architecture.md) |
-| Overload, cancellation, fan-out, shell pipelines, process or view lifetimes | [Runtime](references/runtime.md) |
-| Server actions, authorization, schema, workers, integrations or extra entry points | [Backend](references/backend.md) |
-| PostgreSQL queries, isolation, schema or jobs | [PostgreSQL](references/postgres.md) |
-| Rust types, ownership, Serde, Tokio, axum or SQLx | [Rust](references/rust.md) |
-| C memory, buffers or ABI | [C](references/c.md) |
-| Go HTTP, I/O or goroutines | [Go](references/go.md) |
-| Login, sessions, CSRF, XSS, headers or secrets | [Security](references/security.md) |
-| SvelteKit with Kysely | [Server adapter](references/sveltekit-kysely.md) |
-| UI interaction, layout, copy or accessibility | [Design](references/design.md) |
-| Visual direction, redesign or polish | [Direction](references/design-direction.md) plus Design |
-| CSS, web motion, 3D, fonts, assets or browser performance | [Web platform](references/web-platform.md) |
-| Svelte UI | [Svelte](references/svelte.md) |
-| RenUI | [RenUI](references/renui.md) |
-| Reports, exports, charts, dashboards or audit views | [Read models](references/read-models.md) |
+| Logic, a bug fix, a refactor | [Code](references/code.md) |
+| A new app or package, layout, boundaries, dependencies, migrations, performance claims, a review | [Architecture](references/architecture.md) |
+| Server operations, concurrent writes, SQL, schema, jobs, integrations | [Backend](references/backend.md) |
+| Sign-in, sessions, access, uploads, secrets, headers | [Security](references/security.md) |
+| Overload, cancellation, fan-out, processes, shell | [Runtime](references/runtime.md) |
+| Rust, Go or C | [Rust](references/rust.md), [Go](references/go.md), [C](references/c.md) |
+| Svelte, SvelteKit, Kysely | [Svelte](references/svelte.md) |
+| A component, form, state or text people see | [Design](references/design.md) |
+| A whole screen or page | Design and [Composition](references/composition.md) |
+| A product with no look yet, a public page, a redesign | Those two and [Direction](references/design-direction.md) |
+| CSS, motion, fonts, 3D, browser speed | [Web platform](references/web-platform.md) |
+| An interface the app draws itself | [Native](references/native.md) |
+| Reports, exports, charts, dashboards, audit views | [Read models](references/read-models.md) |
 
-## Standard and critical changes
+Unclear stack or checks? Run `scripts/probe.sh <project-dir>`.
 
-Trace entry point, decision, effects and result. Identify who may act on restricted resources. Choose a check that distinguishes success from failure.
+## 3. Work in this order
 
-- **A1. Verify intent.** Resolve conflicts between the spec and observed behavior. A passing snapshot can preserve a bug.
-- **A2. Resolve uncertainty locally.** Check the spec, nearest precedent and installed API. State reversible assumptions. If money, identity, permissions, data loss, compatibility or external commitments hinge on an unanswered question, pause that action and continue independent work.
-- **A3. One owner per decision.** Which callers must change together? Share their rule. Keep independent policies local even when values match.
-- **A6. Preserve unrelated edits.** Stage task paths only. Commit when requested or required. Publishing, deployment and history rewrites require authorization.
-- **A7. Reuse evidence** while inputs and conditions hold. Batch independent reads. Delegate authorized, disjoint work when worth the context. Verify results.
-- **A17. Preserve the quality bar.** Suppressions, relaxed limits or isolation, skipped assertions and retries until green hide failures. Changing the bar requires authorization. Explain why any replaced expectation was wrong.
-- **A18. Bound scope.** An option or extension point needs a current caller.
-- **A19. Verify through the real entry point.** Derive expected results independently. Check success, failure, required effects and recovery.
-- **A21. Prove one slice.** Reproduce under the user's conditions. Make intermittent failures repeatable or bisect from a known-good revision. Test one cause at a time. If it persists, gather new evidence before editing again. Rerun the original case and affected neighbors.
+1. **Settle intent (A1, A2).** When the spec and the behavior disagree, find out which is right; a passing snapshot can preserve a bug. Check the spec, the nearest precedent and the installed API, then state reversible assumptions and continue. If money, identity, permissions, data loss, compatibility or an outside commitment depends on an open question, ask, pause that part and finish the rest.
+2. **Find the owner (A3).** Before writing a rule, label, format, query or component, search for its noun, its verb and a sentence people see. Read the closest match and one caller. Reuse or extend the decision where it lives. Rules that look alike but change for different reasons stay apart.
+3. **Shape it first.** Make wrong states impossible to write: one table for a closed set, one case per state with only its own fields, input parsed once at the edge, units in names. On a screen, draw the value people decide by: lanes for time, a ledger for a balance, a queue by age.
+4. **Place the decision** where every caller must pass: database constraint, then domain function, then operation. The interface shows decisions and never makes them.
+5. **Write one slice (A21)** through every layer and watch it work before widening. For a bug, reproduce it under the user's conditions, test one cause at a time and gather new evidence before trying again.
+6. **Prove it (A19)** through the entry point people use. Expected results come from the requirement, not the code. The check must fail without the change. Cover success, refusal, required effects and recovery. For a screen, run `node scripts/look.mjs <file-or-url>`, which finds an installed browser by itself. Open the images and do the cold read it prints.
+7. **Subtract (A18).** Run `scripts/scan.sh <project-dir>` and answer each lead. Read the diff for missed callers and second owners. Delete from it what has no caller today: options, wrappers, fallbacks, narration, the path you replaced. Then run the project's checks.
 
-Check the diff for missed callers, competing owners and orphaned paths. Run project and contract checks. Render material UI changes. Report decisions, results, baseline failures and what would unblock missing proof.
+## Always
+
+- **A6. Preserve unrelated edits.** Stage task paths only. Commit when requested or required. Publishing, deployment and history rewrites need authorization.
+- **A17. Preserve the quality bar.** Suppressions, relaxed limits or isolation, skipped assertions and retries until green hide failures. Changing the bar needs authorization and a reason the old expectation was wrong.
+- **Report** the references you opened, decisions, results, baseline failures and what would prove the rest.

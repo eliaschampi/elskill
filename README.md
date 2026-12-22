@@ -36,21 +36,51 @@ Use $el to consolidate two report implementations. Compare their rows and totals
 on the same fixtures, including empty periods, and preserve the export format.
 ```
 
-Use the [routing table](el/SKILL.md#read-by-change) to select only the guidance a change needs. [C](el/references/c.md) covers memory and ABI boundaries, [Go](el/references/go.md) covers HTTP, streams and goroutines, and [Rust](el/references/rust.md) covers ownership, typed boundaries and async services. Apply [runtime checks](el/references/runtime.md) across languages for overload, cancellation and process lifetimes.
+[SKILL.md](el/SKILL.md) is the whole contract on one page. Its [routing table](el/SKILL.md#2-open-the-references) sends each kind of change to one to three references, and the agent opens only those.
 
-For a redesign, name what can change and what must stay familiar. EL can explore a new visual direction on one screen while preserving established tasks. For an interactive 3D scene, test that the viewer can still make a selection and see the result when rendering fails.
+For a new screen, say who uses it, what they decide there and which data is real. EL asks for the value people decide by to be drawn, not printed on a card. For a redesign, name what can change and what must stay familiar.
 
-When the stack or checks are unclear, the read-only probe identifies manifests, instruction files and likely commands.
+### Scripts
 
-```bash
-sh el/scripts/probe.sh /path/to/project
-```
+The agent runs these when the contract asks for them. They only read the project, and you can run them yourself.
 
-For review findings, cite the relevant rule and repository revision. The rule groups are architecture (`A1`–`A25`), backend (`B1`–`B47`), and design (`D1`–`D50`).
+| Script | Answers | Needs |
+| --- | --- | --- |
+| `sh el/scripts/probe.sh <project-dir>` | Which stack is this, which instructions apply and how is it checked? | POSIX shell |
+| `sh el/scripts/scan.sh <project-dir> [base]` | Where does this diff repeat a definition or a sentence, lower a check, hide an error or keep an old path? | Git |
+| `node el/scripts/look.mjs <file-or-url> [out-dir]` | What does the page look like on a phone and a laptop, what is measurably wrong and which template signs does it carry? It writes the images to a temporary folder unless you name one. | Node 22 and a Chromium-family browser |
+
+A lead from `scan.sh` or a template sign from `look.mjs` is a question to answer, not a verdict. For a page behind a sign-in, set `EL_COOKIE="name=value"`; for a browser in an unusual place, set `EL_BROWSER`.
+
+### Rule IDs
+
+For review findings, cite the relevant rule and repository revision. The rule groups are architecture (`A1`–`A25`), backend (`B1`–`B47`), and design (`D1`–`D50`). An ID keeps its meaning across releases.
+
+#### Retired rule IDs
+
+These stopped being separate rules in 0.8.0. Their numbers are not used again.
+
+| ID | Where to look now |
+| --- | --- |
+| `A4` | [Layout](el/references/architecture.md#lay-it-out-by-capability): an existing project keeps its accepted layout |
+| `A7` | Dropped. It described how agents already work |
+| `A20` | The contract's first line: the smallest complete change |
+| `A23` | A16, A22 and the final report |
+| `D5` | D2 |
+| `D7` | A3 |
+| `D28` | [Svelte](el/references/svelte.md): one transport per resource |
+| `D30` | [Web platform, Speed](el/references/web-platform.md#speed) |
+| `D31` | [Design direction](el/references/design-direction.md) |
+| `D33` | [Web platform, Motion](el/references/web-platform.md#motion) |
+| `D35` | A18 |
+| `D36` | D3 |
+| `D47` | A24 |
+| `D48` | A15 |
+| `D49` | [Web platform, Speed](el/references/web-platform.md#speed) |
 
 ## Verify the package
 
-Use Python 3.10 or later and install the development dependency in a virtual environment.
+Use Python 3.10 or later and install the development dependency in a virtual environment. Node 22.18 or later runs the browser and service checks; without Node or a Chromium-family browser those tests are skipped.
 
 ```bash
 python3 -m pip install -r requirements-dev.txt
@@ -58,9 +88,16 @@ python3 scripts/check.py
 python3 -m unittest discover -s tests -v
 sh el/scripts/lint.sh
 bash -n install.sh
+node --test evals/controls.test.mjs
 ```
 
-These commands check metadata, relative links, reference routing, rule IDs, context budgets, installer behavior, and probe hints. To compare agent behavior, run the [C, Go and Rust exercises](evals/scenarios.md#executable-boundary-cases) or the [catalogue and other scenarios](evals/scenarios.md). See the [0.7.0 trial record](evals/results/0.7.0.md) for results and limits.
+These commands check metadata, relative links, reference routing, rule IDs, context budgets, installer behavior, the three scripts and the verifiers of the service exercises. The SQL in [backend.md](el/references/backend.md) runs against a real server with competing sessions. Give it a disposable PostgreSQL 18 or later, or put `initdb` on `PATH`:
+
+```bash
+EL_PG='host=localhost user=postgres password=postgres' python3 evals/shapes/test_backend_sql.py
+```
+
+To compare agent behavior, run the [service and screen exercises](evals/scenarios.md#services-and-screens), the [C, Go and Rust exercises](evals/scenarios.md#executable-boundary-cases) or the [other scenarios](evals/scenarios.md#cases). See the [0.8.0 trial record](evals/results/0.8.0.md) for results and limits.
 
 ## License
 

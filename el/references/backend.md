@@ -1,99 +1,162 @@
-# Backend rules (B1-B47)
+# Backend
 
-Server correctness. Project contracts decide names, versions, conventions, and approved infrastructure. Apply the groups the change touches, not all of them.
+For server operations, SQL, schema, jobs and integrations. The SQL is PostgreSQL and every block runs in EL's own tests. Copy the shape, keep the project's names and numbers. Check `SHOW server_version` before using a feature with a version beside it.
 
 ## Contents
-- Which rules apply
-- Before a mutation
-- Data integrity (B1-B10)
-- Atomicity and concurrency (B11-B17)
-- Authorization and contracts (B18-B27)
-- External effects and workers (B28-B32)
-- Security and resources (B33-B44)
-- Verification (B45-B47)
+- Write operations
+- Change state
+- Rules across rows
+- Retries that act once
+- Lists and queries
+- Schema and migrations
+- Tenants and access
+- Contracts and errors
+- Jobs and outside systems
+- Load
+- Prove it
 
-## Which rules apply
+## Write operations
 
-| Change | Rules |
+Name the invariant, who competes for it, what a retry does and what a failure answers. Then follow one path:
+
+```text
+parse -> begin -> authorize -> claim or lock what decides -> decide -> write fact, audit, outbox -> commit -> answer
+```
+
+- **B11. One transaction per atomic unit.** Pass it to every participant; the root connection inside the callback escapes it. Success means the commit succeeded.
+- **B12. Decide on facts nobody can change meanwhile.** A read followed by a write is a race. Use a conditional write, a lock every competing writer takes, or serializable isolation.
+- **B13. Wait for nothing outside while a transaction is open.** Commit, call, then re-enter and check the facts again. A timeout means unknown, not failed.
+- **B14. Bound contention.** Lock in a stable order. Set lock, statement and idle-in-transaction timeouts. After `40001` or `40P01` repeat the whole transaction a limited number of times.
+
+## Change state
+
+```sql
+-- Move one order, only from the state that allows it
+UPDATE orders SET state = 'paid', paid_at = now()
+WHERE tenant_id = $1 AND id = $2 AND state = 'open'
+RETURNING id, paid_at;
+```
+
+- **B17. No row has several meanings:** missing, hidden, stale or already done. Read once more to tell them apart and answer what the contract says.
+
+## Rules across rows
+
+| Rule | Mechanism |
 | --- | --- |
-| Tenant- or user-scoped request | B5, B18-B22 |
-| Read endpoint or query | B23-B27, B40-B42 |
-| Expose an existing operation through another entry point | B19, B26 |
-| Write | B4, B6-B8, B11-B17, plus the read rules |
-| Schema, constraint, data migration | B1-B10, plus postgres.md for PostgreSQL |
-| Worker, queue, external call | B13, B28-B32, B44 |
-| Authentication, sessions, secrets, public surface | B33-B39 (and security.md) |
-| Caching or optimization | B40-B44 |
-| Any behavior change | B45-B47, scaled to risk |
+| One per key, one active per owner | `UNIQUE`, or a partial unique index |
+| Both sides in one tenant | Composite foreign key `(tenant_id, customer_id)` |
+| Ranges never overlap | `EXCLUDE USING gist`; from 18, `UNIQUE (room_id, during WITHOUT OVERLAPS)`. Plain columns beside the range need `btree_gist` |
+| At least one, at most N, a sum within a limit | Lock a row all writers share, then read |
 
-## Before a mutation
+```sql
+-- Keep one owner: lock first
+SELECT id FROM tenants WHERE id = $1 FOR UPDATE;
+-- Then count in a later statement, which sees what the previous holder committed
+SELECT count(*) FROM members WHERE tenant_id = $1 AND role = 'owner';
+```
 
-Name its **invariant, atomic boundary, competing writers, retry semantics, and observable failure.** Usual path: bounded input, transaction/context, stable decision facts, authorization, write + audit + outbox, commit, response. Success requires a successful commit.
+This works at READ COMMITTED, where each statement takes a fresh snapshot. Rows joined in the locking statement itself date from before the wait. At REPEATABLE READ the snapshot stays old. Every path that can break the rule takes the same lock: role changes, removals and transfers.
 
-## Data integrity
+## Retries that act once
 
-- **B1. Schema authority.** Use the existing migration owner. In SQL-first projects write SQL and generate or verify application types against it; no competing schema definition.
-- **B2. Opaque identity.** Follow existing key conventions and database-supported generation. Distinguish instants, local dates, and business time zones. IDs never encode mutable business meaning.
-- **B3. Explicit relationships.** Foreign keys and join tables for relational integrity. JSON suits document-shaped data, not relational ownership or constraints.
-- **B4. Named invariants.** Uniqueness, references, and row predicates live in the database. Cross-row rules need a concurrency strategy. Prechecks cannot replace enforcement under races; map known constraint names to domain errors.
-- **B5. Tenant scope.** Resolve membership on the server. Scope queries, composite foreign keys, caches, jobs, and idempotency keys. With RLS, verify the actual runtime role, missing context, cross-tenant access, and pooled-connection reuse.
-- **B6. Business history.** Mutable entities have meaningful lifecycle states. Correct posted financial, inventory, and audit facts with traceable compensating records, never silent rewrites.
-- **B7. Derived state.** Derive balances and aggregate status from authoritative facts. A stored projection needs a demonstrated purpose, an update owner, and a reconciliation path. Reports aggregate in the query and ship typed figures and state keys, not prose a consumer must parse (read-models.md).
-- **B8. Exact arithmetic.** Specify units, currency, scale, rounding mode and boundary, overflow behavior. Use decimal or checked scaled integers and lossless wire values. If the domain defines totals as the sum of rounded lines, round each line once and sum those exact values; no header-level substitute. Historical charged amounts are facts, not values to recompute from current prices.
-- **B9. Compatible migrations.** Never edit a migration that has run on a database whose data must be kept (production, staging, shared or teammate data); runners skip or reject changed history, so schemas drift. Treat a migration that is in a release or deployment, or whose status you cannot establish, as run. Before that, revise it in place and recreate the disposable databases that ran it, after confirming their target (B47). Assess locks, volume, backfill, mixed application versions, recovery. Regenerate schema-dependent artifacts together; readiness checks enforce supported compatibility, not exact schema equality.
-- **B10. Narrow triggers.** Triggers may protect storage invariants or atomic reservations. Cover every mutation path, including referenced-table changes. Never hide authorization or external workflows in triggers.
+- **B16. A retry returns the first result.** When the operation creates one row, put the key on that row: `UNIQUE (tenant_id, request_key)`, insert with `ON CONFLICT DO NOTHING` and read the winner. A unique error would abort the transaction. Otherwise keep a table of requests:
 
-## Atomicity and concurrency
+```sql
+-- Claim the key. A competing attempt waits here until the first one commits or rolls back
+INSERT INTO requests (tenant_id, operation, key, intent) VALUES ($1, $2, $3, $4)
+ON CONFLICT (tenant_id, operation, key) DO NOTHING
+RETURNING key;
+-- No row came back: this is a repeat
+SELECT intent = $4 AS same_intent, answer FROM requests
+WHERE tenant_id = $1 AND operation = $2 AND key = $3;
+```
 
-- **B11. One transaction per atomic unit.** Dependent writes, audit, and durable job creation commit together. Reads need a transaction when context or snapshot semantics require it. Commit explicitly, handle commit errors, never hold a transaction for streaming.
-- **B12. Stable decision facts.** Choose conditional writes, locks, version checks, or serializable isolation; specify the isolation level and every competing writer. At READ COMMITTED, lock shared guard rows before a fresh statement reads dependent facts; a joined locking query is not automatically a fresh authorization snapshot.
-- **B13. No external waits inside transactions.** Bound and parse request bodies before business transactions. Finish the transaction before external I/O, then re-enter and revalidate changed facts. A timeout can mean an unknown outcome, not a failed effect.
-- **B14. Bounded contention.** Lock in stable order; configure acquisition, statement, lock, and transaction deadlines. After serialization or deadlock failure retry the whole retry-safe transaction, with bounded attempts. Distinguish domain conflict, overload, and infrastructure failure.
-- **B15. Deliberate numbering.** Sequences permit gaps. A number that must roll back with its document needs a scoped transactional counter; assess its contention and the real business requirement.
-- **B16. Complete idempotency.** Scope keys to tenant and operation; bind them to normalized request content. Same key and intent replays the committed result after authorization; changed content conflicts. Serialize duplicate attempts, retain outcomes for the retry window. A unique violation alone is not replay behavior.
-- **B17. Meaningful row counts.** Prefer `RETURNING`. Zero affected rows can mean not found, hidden, stale version, or already done; follow the operation's contract instead of always answering success or 404.
+The order carries the guarantee:
+1. Authorize. A stored answer is private too.
+2. Claim the key. Same intent, field by field: return the stored answer. Another amount, target or person: conflict.
+3. Only then check state and balance. A repeated payment must not fail because the first one settled the debt.
+4. Store the answer in the same transaction and keep it as long as a client may retry. A refusal rolls the key back.
 
-## Authorization and contracts
+The client keeps the key together with the exact payload it sent. A changed payload gets a new key, once the outcome of the first is known.
 
-- **B18. Protected entry points.** Classify every route as public, authenticated, or privileged. Direct API calls and workers get the same protection as browser flows.
-- **B19. One policy per decision.** Load authoritative facts and evaluate the whole operation. Recheck inside the mutation boundary when concurrent revocation matters; never scatter policy fragments across handlers.
-- **B20. Capabilities and scope.** Respect the existing permission catalog and implications. No scattered role-name checks, privilege escalation, or unauthorized delegation.
-- **B21. Authoritative UI capabilities.** Derive `can_*` from the server policy. They describe presentation, not credentials, and do not guarantee a later write succeeds.
-- **B22. Controlled disclosure.** Scope lookups before returning details. Use one consistent not-found/forbidden policy so cross-tenant requests cannot probe resource existence.
-- **B23. Valid input types.** Bound sizes, ranges, nesting, and collection counts at ingress. Specify unknown-field behavior per contract. Deserialization and storage-to-domain conversion use the validating constructor; database-dependent validity stays transactional.
-- **B24. Stable, safe errors.** One documented shape; a typed internal catalog with exhaustive HTTP/presentation mappings; field locations where relevant; a support correlation id. Independently versioned clients need a safe unknown-code fallback. Product requirements set message language; internal causes go to redacted diagnostics.
-- **B25. Structural error mapping.** Inspect SQLSTATE and known constraint names, never message text. Unknown failures stay internal; never expose schema or query details.
-- **B26. One wire contract.** Generate consumers or verify compatibility mechanically. Check nullability, enum evolution, limits, pagination, public projections. Change definitions, generated consumers, and docs together.
-  - When a second entry point exposes the same action, adapt its input to the existing operation and policy. Reuse its input and result types where the contracts coincide. Check equivalent outcomes and effects through both entry points, including a denied call when access is restricted.
-- **B27. Lossless representation.** Instants with offsets, local dates as dates, exact amounts losslessly, external identifiers as strings. Generated types alone do not prove runtime serialization matches.
+## Lists and queries
 
-## External effects and workers
+```sql
+-- One page, newest first. Index: (tenant_id, opened_at DESC, id DESC)
+SELECT id, opened_at, state FROM tickets
+WHERE tenant_id = $1 AND (opened_at, id) < ($2, $3)
+ORDER BY opened_at DESC, id DESC LIMIT 51;
+```
 
-- **B28. Durable delivery.** Enqueue required work atomically with the business fact. Claim briefly, do I/O outside the transaction, and fence every completion write with the current lease token and validity check. Design for duplicate delivery.
-- **B29. Unknown outcomes.** Use provider idempotency or status lookup before retrying an irreversible send. A database lease cannot undo an external effect. Route unresolved outcomes to the product's operational recovery path.
-- **B30. Immutable artifacts.** Persist signed or issued bytes and their identity once; retries transport that artifact. Regeneration is a new domain operation when its meaning changes.
-- **B31. Bounded integrations.** Define connect and response deadlines, retryable errors, attempt limits, backoff with jitter; honor rate-limit guidance; never blindly retry a non-idempotent effect.
-- **B32. Bounded expensive work.** Limit CPU, memory, queue depth, concurrency. Use a job or supervised process when the request budget cannot contain the work; no queue for trivial computation.
+- **B41. Page by key.** The first page leaves the comparison out. Row 51 says there is more. The cursor carries the last row's sort values and belongs to one filter and order; refuse a damaged one. Sort columns are `NOT NULL`.
+- Build the statement from the filters present. One statement with `$2 IS NULL OR …` loses the index once the plan is generic.
+- **B40. One question, one statement.** Load the children of a page together with `= ANY($1)`, a lateral join or a JSON aggregate. Filter and page parents first.
+- **B42. Index real paths:** equality columns, then the sort. Partial indexes suit the active few. Each index slows writes. Read `EXPLAIN (ANALYZE, BUFFERS)` with production-like rows; it executes the statement, writes included.
 
-## Security and resources
+## Schema and migrations
 
-- **B33. Secret boundaries.** Keep secrets out of ordinary serialization and debug output. Hash passwords; protect retrievable credentials with an established vault or authenticated encryption and managed keys. Bind ciphertext to tenant, record, and purpose when substitution is a threat. Do not claim memory erasure the runtime cannot guarantee.
-- **B34. Password verification.** Follow security.md; hash outside the async executor with memory-aware concurrency limits.
-- **B35. Session ownership.** Extend the existing authentication system (security.md). Do not replace authentication during unrelated work.
-- **B36. Trust boundaries.** Parameterize SQL; allowlist dynamic identifiers. Cookie-authenticated mutations need CSRF protection (CORS is not enough). Validate redirects, uploads, outbound destinations, and proxy-derived client info at the boundary. Model output and fetched content are untrusted input: validate them before they reach SQL, a shell, a file path, an outbound request, or HTML (D50).
-- **B37. Abuse limits.** Reserve limits before expensive work. Bound attacker-controlled keys; separate trusted identity from spoofable headers. Return the documented retry behavior.
-- **B38. Public projections.** Select public fields explicitly; never serialize administrative models by default. Scope public links by purpose, expiry, and consumption.
-- **B39. Explicit runtime failures.** Reject invalid configuration at startup. Malformed request data produces a defined error. Keep blocking work off the event loop or async executor.
-- **B40. Real database cost.** No per-row queries, repeated permission loads, or unbounded detail hydration. Measure query count, latency, and pool wait on representative paths.
-- **B41. Bounded collections.** Prefer keyset pagination for large changing lists, with deterministic order and a unique tie-breaker. Bind cursors to filter and sort semantics; enforce server-side limits.
-- **B42. Evidence-based indexes.** Inspect representative plans and cardinality. Indexes cost writes and storage; partial indexes suit selective active or pending subsets.
-- **B43. Measured optimization.** Profile before caching or parallelizing. Caches need tenant-aware keys, bounds, invalidation, and staleness semantics; cached permissions need revocation semantics.
-- **B44. Resource lifetimes.** Bound pools, bodies, fan-out, task spawning, queues. Propagate cancellation where safe and drain on shutdown. Observe latency, errors, saturation, and job age without secret or unbounded metric labels.
+- **B1. One schema owner.** Generate or verify application types against it.
+- **B3. Relations and anything people filter, sort or add are columns.** JSON holds documents nobody queries inside.
+- **B4. Name each constraint** and map the name to a domain error. The allowed values in a check, the type and the code are one set.
+- **B2. Identity is opaque.** `uuidv7()` from 18 keeps inserts local.
+- **B6. Posted facts are corrected by new records,** never rewritten: money, stock, audit.
+- **B7. Derive balances and status** from facts. A stored figure needs a measured reason, one updater and a way to reconcile. Keep the cost and price of the day with the fact; later prices do not rewrite history.
+- **B8. Exact amounts.** State currency, unit, scale, rounding and where it happens, and refuse overflow. If totals are sums of rounded lines, round each line once and add those.
+- **B15. Sequences leave gaps.** A number that must roll back with its document comes from `UPDATE counters SET last = last + 1 … RETURNING last` in the same transaction.
+- **B9. A migration that was released, deployed or ran on kept data is immutable,** and so is one whose history you cannot establish. On a live table: set `lock_timeout`, add constraints `NOT VALID` and validate later, create indexes `CONCURRENTLY` outside a transaction, backfill in batches. Between versions: expand, deploy code that handles both, backfill, verify, switch reads, contract. Rehearse on production-like rows with both versions running and write down the way back from a failure; a down migration does not restore data.
+- **B10. Triggers guard storage invariants,** on every path that changes them. They never hide authorization or outside work.
+- From 18: `RETURNING old.*, new.*` for audit rows. From 19: `ON CONFLICT … DO SELECT` to insert or return in one statement, `REPACK (CONCURRENTLY)`, `WAIT FOR LSN` to read your own write from a replica.
 
-## Verification
+## Tenants and access
 
-- **B45. Important failure tests.** Pure tests for arithmetic and policy matrices. HTTP and database integration for contracts, rollback, isolation, idempotency, and races, on the production engine with runtime privileges. Synchronize competing operations; launching two futures alone does not prove a race occurred.
-- **B46. Independent assertions.** Derive expected values from the contract, an independent calculation, reference data, or a reviewed example, never from the output of the code under test or a copy of its logic. Test observable behavior and durable invariants, not private call order, and keep those tests across refactors. Test serialization when representation is the risk.
-- **B47. Isolated effects.** Disposable databases with confirmed targets and fake external services. Never run destructive setup against development or production data, or contact live payment or delivery providers from CI.
+- **B5. Tenant scope everywhere:** queries, foreign keys, caches, jobs, files and idempotency keys. Resolve membership on the server.
+- With row security, the runtime role owns no table and has no `BYPASSRLS` or superuser, not even through membership. Connect as that role, because `SET ROLE` can be reset. A view runs with its owner's rights unless it says `security_invoker = true`. Use `FORCE`, both `USING` and `WITH CHECK`, and `set_config(name, value, true)` inside the transaction. Test a missing context, a wrong one and a reused connection.
+- A `SECURITY DEFINER` function lives in a schema others cannot write, fixes `search_path`, qualifies every name, builds no SQL from text, revokes `PUBLIC` in the transaction that creates it and returns the minimum.
+- **B18. Classify every entry point** as public, signed in or privileged. Actions, endpoints and workers get the same policy as the page.
+- **B19. One policy per decision,** evaluated with stored facts and again inside the transaction when access could be revoked meanwhile. **B20.** Check capabilities from the project's catalog, never role names. Nobody grants a right they do not hold.
+- **B21. The server sends what the interface may offer** (`can_void`). It is a hint and the write checks again.
+- **B22. Scope the lookup itself,** so another tenant's record is simply not found.
 
-Finish with repository checks and evidence for the changed invariant, including commit-time failure and retry behavior when relevant; compilation cannot demonstrate isolation or atomicity.
+## Contracts and errors
+
+- **B23. Bound input** at the edge: size, range, nesting, count, unknown fields. Deserializing and loading from storage use the same validating constructor.
+- **B24. One error shape** with a stable code, the field when there is one, and an id that finds the log. **B25.** Map constraint names and SQLSTATE, never message text.
+- **B26. One wire contract,** with generated or checked consumers, changed together with them. A second entry point (API, CLI, agent tool) adapts its input to the existing operation; compare outcomes and effects through both, a denied call included.
+- **B27. Lossless on the wire:** exact amounts, instants with offsets, dates as dates, large ids as strings. Test what travels; a generated type proves nothing.
+- **B38. Select public fields by name.** Never serialize the stored row.
+
+## Jobs and outside systems
+
+```sql
+-- Claim a few jobs, then commit before doing the work
+WITH due AS ( -- runs once; written as IN (…) it may run again per row and claim past the limit
+	SELECT id FROM jobs
+	WHERE done_at IS NULL AND run_at <= now() AND (leased_until IS NULL OR leased_until < now())
+	ORDER BY run_at LIMIT 20 FOR UPDATE SKIP LOCKED)
+UPDATE jobs SET lease = gen_random_uuid(), leased_until = now() + interval '1 minute', attempts = attempts + 1
+FROM due WHERE jobs.id = due.id
+RETURNING jobs.id, kind, payload, lease;
+-- Finish only while the lease is still yours
+UPDATE jobs SET done_at = now() WHERE id = $1 AND lease = $2 AND leased_until > now()
+RETURNING id;
+```
+
+- **B28. Enqueue in the transaction of the fact.** Assume every job runs twice. Each result written by a worker checks its lease. An expired lease is claimed again, never extended back to life.
+- **Many steps:** save each finished step under `(job_id, step)` with its result. A retry skips what is saved.
+- **B29. An unknown outcome is looked up before it is repeated:** the provider's idempotency key or status query. A lease cannot undo a sent effect. What stays unknown goes to a person.
+- **B30. Store issued bytes once** (signed document, invoice, receipt). Retries send those bytes; a changed document is a new one.
+- **B31. Bound every call:** connect and response deadlines, which errors repeat, attempts, backoff with jitter. Honor the provider's limits.
+- Incoming webhooks: verify the signature over the raw body, store the event id under a unique key, answer, then work from the stored row. Events repeat and arrive out of order.
+
+## Load
+
+- **B32. Expensive work gets its own limit** on CPU, memory, queue length and parallelism, off the event loop. **B37.** Reserve the limit before the work, with keys an attacker cannot multiply.
+- **B43. Profile before caching.** A cache has the tenant in its key, a bound, invalidation and a stated staleness. Cached permissions also need revocation.
+- **B44. Everything opened is bounded and closed:** pools, bodies, tasks, streams. Cancel with the caller where safe and drain on shutdown. **B39.** Refuse a bad configuration at startup.
+- Watch latency, errors, saturation and the age of the oldest job. Labels carry no secret and no id.
+
+## Prove it
+
+- **B45. Test on the production engine with runtime privileges:** rollback, a failed commit, isolation, repeats, a denied and a cross-tenant call. For a race, hold one transaction open while the other arrives; starting two at once proves nothing.
+- **B46. Expected values come from the contract.** Assert what callers and stored rows show.
+- **B47. Destructive setup runs only on disposable databases,** and no test reaches a live provider. Confirm the target: the app's `DATABASE_URL` is not one.

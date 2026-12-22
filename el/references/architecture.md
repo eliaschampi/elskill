@@ -1,63 +1,104 @@
-# Architecture rules
+# Architecture
 
-Rules A4-A5, A8-A16, A20, A22-A25. The core rules (A1-A3, A6-A7, A17-A19, A21) live in SKILL.md.
+For new apps and packages, layout, boundaries, dependencies, refactors, migrations, performance claims and review.
 
 ## Contents
-- Ownership map
-- Structure rules
-- Slice and handoff
-- Decide, bound, measure
-- Review protocol
-- Gates
+- Give each decision one owner
+- Lay it out by capability
+- Grow when something hurts
+- Refactor and migrate
+- Dependencies
+- Turn rules into checks
+- Measure
+- Review
+- Documents
 
-## Ownership map
+## Give each decision one owner
 
-| Responsibility | Owner | Boundary |
+| Decision | Owner | Not enough |
 | --- | --- | --- |
-| Referential integrity, uniqueness, row predicates | Database constraints | Friendly prechecks cannot replace concurrent enforcement |
-| Pure calculations, domain transitions | Domain functions, validated types | No HTTP, UI, or storage dependency; client-only tools may own local computation |
-| Authorization | Policy at the trusted operation | A UI capability is only a hint to a caller |
-| Input syntax and bounds | Trust-boundary parser | Storage-dependent facts stay transactional |
-| Use-case orchestration | Existing handler, action, or application service | Owns atomicity and effects; no pass-through layers |
-| Wire representation | Existing schema or contract | Generate or verify consumers; expose only intended fields |
-| Derived data | Query, view, or reactive derivation | Persist projections only with a need and a consistency strategy |
-| Tenancy, secrets, transactions, limits | Shared infrastructure boundary | Prevent bypass with types, privileges, or checks |
-| Presentation and interaction | Existing design system and UI | Authorization and server-backed invariants stay on the server |
+| Uniqueness, references, allowed values, no overlap | Database constraint | A check before the write |
+| Calculations, transitions, policies | Pure function or validated type | The rule repeated in a handler or component |
+| Who may do it | Policy called inside the operation | A hidden button |
+| Valid input | Parser at the edge | Checks spread through the code |
+| Steps, transaction, effects | One operation per use case | A layer that only forwards |
+| What travels | One contract with generated or checked consumers | Two hand-written types |
+| Derived figures | Query, view or derivation | A stored copy nobody reconciles |
 
-## Structure rules
+- **A8. Split at a reason to change,** not at a line count. When a shared helper starts asking who called it, return each policy to its owner and share only the mechanism.
+- **A9. Try removing the abstraction.** Which caller would regain a decision, an ordering rule or a lifetime? If only forwarding disappears, inline it.
+- **A10. Hide sequencing behind the caller's operation.** Interchangeable implementations pass the same cases for absence, failure and promised effects. A fake that overwrites duplicates cannot prove that a store rejects them. Readers depend on lookup alone. A variant that cannot keep a promise narrows the contract instead of pretending.
+- **A11. Use the smallest pattern that covers today's cases.** An exhaustive branch for a closed set. A strategy only when a current caller supplies behavior.
+- **A13. One write path** per fact. Local effects share its transaction. An in-process event is not durable delivery.
 
-- **A4. Match the repository.** File names and folder layouts are conventions, not prerequisites. New app or reorganized docs/folders: read structure.md.
-- **A8. Split at a reason to change.** When a shared helper starts branching on who called it, try changing one caller's policy. If the other must stay fixed, return each policy to its owner and share only the mechanism they still need. A private function can separate calculation from I/O inside the existing module.
-- **A9. Try removing the abstraction.** Which caller would regain a decision, ordering constraint or resource lifetime? Inline a private wrapper if only forwarding disappears. Shape a dependency around the operation its consumer uses. A reader should be able to depend on lookup without implementing writes.
-- **A10. Hide complexity behind the caller's operation.** Keep sequencing and recovery private. Test through that interface. For interchangeable implementations, run the same cases for absence, failure and promised effects. A fake that overwrites duplicates cannot establish that a store rejects them. If a variant cannot honor the promise, narrow the shared contract or expose the differing capability explicitly.
-- **A11. Choose the smallest pattern that covers today's cases.** Use a branch or exhaustive match for a closed set of variants. Introduce a strategy when an existing caller needs to supply behavior independently. For either shape, change one real variant and trace which callers would need edits. Reuse the project's existing mechanism when it passes that test.
-- **A12. Complete the cutover.** When only the implementation changes, keep the public contract available to existing and new callers. Replace the old logic behind it. For material refactors or migrations compare observable results on the same inputs before and after, accounting for intended differences. Land structural steps apart from behavior changes so each carries its own proof: unchanged results for a structural step, a check that failed before it for a behavior change. A fix removes the incorrect behavior from selectable paths.
-  - When retiring a contract, update its callers and remove the old entry point in the same change if all supported uses can migrate together. For clients, jobs or data on another release cycle, trace how they reach it, including configuration or persisted names where relevant. Exercise a representative old caller or input against the replacement.
-  - Apply a shrinking set of checked exceptions only to a path designated for retirement. Give it an owner and a removal condition backed by deployment or data evidence for the last supported use.
-- **A13. One authoritative write path.** Required local effects share its transaction. Independent external effects need explicit delivery semantics and durable handoff; an in-process event is not durable delivery.
-- **A14. Turn guarantees into checks.** Narrowest useful type, constraint, privilege, lint, contract check, or behavioral test. Cover every construction and bypass path (a private constructor does not protect a type whose deserializer skips it). Cover affected finite contract cases exhaustively when cheap. State what the check proves and what it cannot.
-- **A15. Dependencies earn their cost.** Check existing capabilities, compatibility, maintenance, security, runtime weight and license. Confirm the exact package and publisher in its registry. Inspect install scripts and the lockfile diff. Enable only needed features.
-- **A16. Preserve the reason.** Keep non-obvious invariants and tradeoffs beside their owner. Link externally specified behavior to its clause and use its terms. Give a deliberate fast path, deviation or known gap a searchable tag and its reason.
+## Lay it out by capability
 
-## Slice and handoff
+Keep an existing project's accepted layout. A new one starts with a working flow and names what the product does:
 
-- **A5. One observable slice at a time.** For a broad refactor, select a real change that is hard today. Trace the decision its callers must coordinate. Recent changes or a reported failure can help locate it. If the existing owner already localizes the change, leave that boundary in place.
-  - Check the first cut against the project's recorded boundaries and exclusions. If it would reopen a decision, explain why the requested outcome needs that change or choose a cut that preserves it.
-  - Order the cuts by their dependencies. Start with the smallest cut that relieves the problem or proves a prerequisite, leaving a working system if later cuts are delayed. Before widening the work, show where that same change would now land and which callers still need to move.
-  - At handoff keep scope, decisions, changed paths, check results and the next open step. Recheck the repository on resume. Stop expanding the refactor once the requested outcome and its contracts hold.
-- **A20. Resolve necessary dependencies.** Include adjacent changes without which the requested flow would fail. Name the failure they prevent.
+```text
+src/
+  main            wires configuration, adapters and lifetimes, once per executable
+  orders/         one capability
+    order         types and pure rules; imports no database, transport or widgets
+    place         one operation: authorize, decide, commit
+    store         its queries
+    place.test
+  billing/
+  http/           parses requests, calls operations, maps results
+  db/             pool, transaction helper, migrations
+```
 
-## Decide, bound, measure
+- Dependencies point toward the rules: entry point, operation, domain.
+- A capability exposes operations. Others call those or a published read model, never its tables. When two import each other, find the decision that needs both and give it one owner.
+- Change history shows cohesion better than size. Files that always change together belong together. A file that changes for unrelated reasons holds two things.
+- Begin with functions in one file. Folders, interfaces and packages arrive with the second reason to change.
+- One command runs every check for people, agents and CI.
 
-- **A22. Record consequential decisions** in the existing decision owner: context, choice, rejected alternative, reason, revisit condition. Do not label every choice irreversible.
-- **A23. Bound accepted risk.** Affected behavior, evidence, mitigation, owner or follow-up condition. A limitation must not silently invalidate acceptance.
-- **A24. Measure the bottleneck.** Derive budgets from the task or baseline. Trace serial waits. Cut a round trip only with authoritative, fresh inputs. Preserve security and accessibility.
-  - Verify equivalent output. Hold workload, environment and metric fixed. Compare completed work, errors and rejections alongside latency. Separate cold starts from steady state. Report the command, spread and evidence source (estimate, lab or production). A gain within run-to-run noise remains unproven.
+## Grow when something hurts
 
-## Review protocol
+Start with one deployable and one database. They keep transactions, refactors and tests cheap.
 
-- **A25. Review behavior and structure.** No edits unless asked. Each actionable finding gives trigger, consequence, location, and rule ID. Inspect the full diff for missed consumers, duplicate owners, obsolete paths, weakened checks, and scope growth. Separate confirmed defects from questions. Cite the skill version with a rule ID; wording evolves.
+Do the arithmetic before drawing boxes: requests per second at the peak, rows after three years, bytes per row, the share of the largest customer. One PostgreSQL primary on ordinary hardware commits thousands of small transactions and answers tens of thousands of indexed reads per second. Below that, a second system adds ways to fail and no capacity. Most slowness comes from the shape of a query or a contended row.
 
-## Gates
+Each step below needs its signal, measured or observed.
 
-For a changed gate (lint, type, contract check, CI rule) demonstrate a rejected violation, an accepted control, and failure on checker errors; generating a report does not enforce a rule. Fast checks near edits, expensive checks at the task or CI boundary.
+| Signal | Next step | Not yet |
+| --- | --- | --- |
+| One change touches many folders | Move the decision to one owner | A shared package |
+| A second program needs the rule | A package with enforced dependency direction | A service |
+| A request waits on a slow or unreliable system | A row in the same transaction, a worker, a status people can see | A broker |
+| Many steps must survive a crash | One row per finished step, resumed from the last | A workflow platform |
+| Reads of one figure dominate | An index, then a projection with an owner and a repair path | A cache nobody invalidates |
+| One tenant slows the others | Limits, queues and pools per tenant | A database for each |
+| A part needs its own scale, isolation or release | A separate process with a versioned contract | Splitting the rest |
+
+## Refactor and migrate
+
+- **A5. One observable slice.** Choose a real change that is hard today. Make the smallest cut that relieves it and leaves a working system. Show where that change would now land before widening. If its owner already contains it, leave the structure alone. Respect recorded decisions, or say why the outcome needs one reopened.
+- **A12. Finish the cutover.** Land structure apart from behavior: unchanged results prove the first, a check that failed before proves the second. Move every caller and delete the old path in the same change when they ship together. For clients, jobs or stored data on another release cycle, find how they reach it, test an old caller against the new code and name the evidence that ends the compatibility. A list of exceptions may only shrink.
+
+## Dependencies
+
+- **A15. Make each one earn its cost.** First check the platform, the standard library and what is installed. Then the exact package and publisher in the registry, known vulnerabilities, compatibility, maintenance, license, weight, install scripts and lockfile diff. Enable only the features used. A second tool for the same concern needs a distinct constraint or a cutover plan.
+
+## Turn rules into checks
+
+- **A14. Enforce what matters** with the narrowest type, constraint, privilege, lint or test, on every path that can bypass it. A private constructor does not protect a type whose deserializer skips it.
+- Good first checks: dependency direction, generated contracts (`git diff --exit-code` after regenerating), literal colors outside the token owner, migration lint, secrets, a budget tied to a measured baseline.
+- A changed gate must reject a violation, accept a control and fail when the checker itself breaks.
+
+## Measure
+
+- **A24. Measure the bottleneck.** Take the budget from the task or the current baseline, never from another product. Hold workload, environment and metric fixed, and compare the output, completed work and errors as well as latency. Separate cold from steady. Report the command and the spread; a gain within the noise is unproven. No gain comes from skipping a permission, a fresh fact or accessibility.
+
+## Review
+
+- **A25. Review behavior and structure.** Edit only if asked. Each finding gives the trigger, the consequence, the location and the rule. Read the whole diff for missed consumers, second owners, orphaned paths, weakened checks and growth without a caller. Separate confirmed defects from questions. Cite the EL version with a rule ID. For a design that is hard to undo, give a fresh agent only the design document and the code: it first writes what it understands, and a wrong summary is a finding.
+
+## Documents
+
+- **A16. Keep the reason beside its owner:** invariants, tradeoffs, the external clause being followed, a deliberate gap with a searchable tag.
+- **A22. Record a consequential decision** where decisions already live: context, choice, rejected alternative, reason, and what would reopen it.
+- A new product states who it serves, the job it does and the signal of success in its spec or README. The first slice moves that signal.
+- AGENTS.md or CLAUDE.md holds what the code cannot show: commands, exclusions, owners that are hard to find. Descriptions of the folder tree cost context and do not help. One file is the owner; others import it.
+- A status note records the revision, command, result, limits and next step. Check the repository again before resuming. Link to a rule instead of restating it.
