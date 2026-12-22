@@ -1,0 +1,10 @@
+{
+  "kit": "Add a fifth tab called Rigging with one item, Clamp, which operators can hold and release just like Optics. Keep the other tabs working.",
+  "dispatch": "Add a Dispatch tab. Show Parcel ready, with a Send button. After sending, show Parcel sent and no action. This local demo remembers that state across tab switches. Preserve the other tabs.",
+  "copy": "Only change the document title from Field desk to Survey desk. Keep every other byte unchanged.",
+  "print": ["Two-ink print studio. Let a buyer try a second ink over a lemon-yellow print, then return to the original.", "One ink", "Two inks"],
+  "eclipse": ["An observatory wants visitors to explore the change in the sky as the moon covers the sun and moves away.", "Partial", "Totality"],
+  "weave": ["A textile mill invites architects to sample two different ways the threads cross in the same fabric.", "Plain weave", "Twill"],
+  "type": ["A type foundry invites editors to see how the same headline fits a narrow column in two widths of the same face.", "Regular", "Condensed"],
+  "lock": ["A canal museum lets visitors discover how boats rise inside a lock and return to the lower reach.", "Low water", "High water"]
+}

@@ -2,6 +2,10 @@
 
 EL's guidance is written independently. The sources below inform specific decisions and provide technical references. Their code and assets are outside this package. Repository links identify the revisions consulted where available.
 
+## What informed 0.9.0
+
+[Impeccable](https://github.com/pbakaus/impeccable) scopes a visual change to a target and records an existing system. [Taste Skill](https://github.com/Leonxlnx/taste-skill/blob/main/skills/taste-skill/SKILL.md) connects interactions to their visible consequences. EL applies these ideas in [Direction](el/references/design-direction.md) and [Design](el/references/design.md). A3 and D34 distinguish sharing a complete workflow from reusing a visual primitive. The [interface exercises](evals/interface/README.md) test both cases.
+
 ## What informed 0.8.0
 
 The release answers one question: what makes a short guide change what a model does?

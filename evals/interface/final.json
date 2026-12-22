@@ -1,0 +1,62 @@
+{
+  "office": [
+    "Juniper Desk Cooperative needs help choosing drinking water service. Bottled: 12 refills monthly at $7 each, plus $10 cooler rental and no installation. Plumbed: $55 monthly including filters, plus $120 installation. Let members compare what they would pay.",
+    "Bottled",
+    "Plumbed",
+    "button"
+  ],
+  "pottery": [
+    "Ochre Bowl Review is examining two ways to repair one broken serving bowl. Visible repair: gold-colored seams, 3 joins exposed, history emphasized. Concealed repair: color-matched filler, 3 joins disguised, original appearance emphasized. Help readers consider both choices.",
+    "Visible",
+    "Concealed",
+    "select"
+  ],
+  "stool": [
+    "Pipkin Home wants shoppers to understand its two-position household stool. Seat position: 45 cm high, one broad surface, for sitting. Step position: treads at 22 and 45 cm, for reaching. Both use the same 4 kg frame and support 120 kg.",
+    "Seat",
+    "Step",
+    "checkbox"
+  ],
+  "ballot": [
+    "The Civic Puzzle Museum asks how counting rules change a winner. Ballots: Ada 40, Bo 35, Cy 25. Plurality elects Ada. Instant runoff removes Cy, transferring 20 to Bo and 5 to Ada, so Bo wins 55 to 45.",
+    "Plurality",
+    "Runoff",
+    "button"
+  ],
+  "climbing": [
+    "Boulder Finch Gym wants newcomers to compare paying for six visits in one month. Day passes cost $18 per visit, with shoe hire $5 each time. Membership costs $95 monthly, includes shoe hire, and has a $20 joining fee.",
+    "Passes",
+    "Membership",
+    "select"
+  ],
+  "expedition": [
+    "Cairn Quarterly is presenting conflicting accounts of an invented 1908 mountain crossing. Leader's report: left 6 May, took 9 days, praised the route. Porter's diary: left 4 May, took 11 days, described two turnbacks. Present both without declaring either true.",
+    "Leader",
+    "Porter",
+    "checkbox"
+  ],
+  "shelter": [
+    "Morrow Trail Supply wants campers to see its convertible shelter. Enclosed setup: four walls, 2 square meters of floor, sleeps one. Canopy setup: open sides, 4 square meters covered, seats three. The same 1.8 kg kit makes both.",
+    "Enclosed",
+    "Canopy",
+    "button"
+  ],
+  "heating": [
+    "Alder Parish Hall is comparing two heating proposals. Heat pump: $14,000 installed and $900 yearly to run. Pellet boiler: $9,000 installed and $1,600 yearly to run. Help trustees understand total costs after five and ten years, excluding repairs.",
+    "Electric",
+    "Pellet",
+    "select"
+  ],
+  "tiles": [
+    "The Little Proof House wants visitors to discover that equal area need not mean equal edge length. Use 36 unit squares. Compact arrangement: 6 by 6, perimeter 24 units. Stretched arrangement: 1 by 36, perimeter 74 units.",
+    "Compact",
+    "Stretched",
+    "checkbox"
+  ],
+  "table": [
+    "Common Spoon Journal is exploring two ways to serve an invented eight-person supper. Shared service: 4 large dishes, passed around, portions chosen by diners. Plated service: 8 individual plates, portions set in the kitchen. Show what each asks of guests.",
+    "Shared",
+    "Plated",
+    "button"
+  ]
+}

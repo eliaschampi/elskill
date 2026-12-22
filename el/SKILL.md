@@ -4,7 +4,7 @@ description: Build, refactor, migrate, debug or review libraries, services, CLIs
 allowed-tools: Bash(${CLAUDE_SKILL_DIR}/scripts/probe.sh) Bash(${CLAUDE_SKILL_DIR}/scripts/probe.sh *)
 license: MIT
 metadata:
-  version: "0.8.0"
+  version: "0.9.0"
 ---
 
 # EL engineering contract
@@ -44,8 +44,8 @@ Unclear stack or checks? Run `scripts/probe.sh <project-dir>`.
 ## 3. Work in this order
 
 1. **Settle intent (A1, A2).** When the spec and the behavior disagree, find out which is right; a passing snapshot can preserve a bug. Check the spec, the nearest precedent and the installed API, then state reversible assumptions and continue. If money, identity, permissions, data loss, compatibility or an outside commitment depends on an open question, ask, pause that part and finish the rest.
-2. **Find the owner (A3).** Before writing a rule, label, format, query or component, search for its noun, its verb and a sentence people see. Read the closest match and one caller. Reuse or extend the decision where it lives. Rules that look alike but change for different reasons stay apart.
-3. **Shape it first.** Make wrong states impossible to write: one table for a closed set, one case per state with only its own fields, input parsed once at the edge, units in names. On a screen, draw the value people decide by: lanes for time, a ledger for a balance, a queue by age.
+2. **Find the owner (A3).** Search by noun, verb and visible text before writing. Read the closest match and one caller. Reuse or extend the decision at its source. Share what changes together. Keep independent policies separate even when they look alike.
+3. **Shape it first.** Make wrong states impossible to write: one table for a closed set, one case per state with only its own fields, input parsed once at the edge, units in names. On screen, preserve familiar workflows. Give the deciding fact a form people can act on.
 4. **Place the decision** where every caller must pass: database constraint, then domain function, then operation. The interface shows decisions and never makes them.
 5. **Write one slice (A21)** through every layer and watch it work before widening. For a bug, reproduce it under the user's conditions, test one cause at a time and gather new evidence before trying again.
 6. **Prove it (A19)** through the entry point people use. Expected results come from the requirement, not the code. The check must fail without the change. Cover success, refusal, required effects and recovery. For a screen, run `node scripts/look.mjs <file-or-url>`, which finds an installed browser by itself. Open the images and do the cold read it prints.

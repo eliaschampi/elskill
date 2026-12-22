@@ -89,6 +89,7 @@ class LookTests(unittest.TestCase):
 
     def test_names_each_defect(self):
         output = self.look(self.page(DEFECTS))
+        self.assertIn("Review patterns against the task and existing system:", output)
         for finding in (
             "px of sideways scroll", "text under 11 px", 'text cut short (2): p.name "Ana Lucía Paredes"', "text with too little contrast", "control without a name", "target under 24 px", 'aria-label without the visible text: button "Leave", heard as "Close"',
             "script error: ReferenceError", "a request failed",
@@ -101,11 +102,18 @@ class LookTests(unittest.TestCase):
     def test_a_sound_page_has_no_findings_and_no_leftovers(self):
         output = self.look(self.page(SOUND))
         self.assertNotIn("Fix:", output)
-        self.assertNotIn("every other page. Keep", output)
+        self.assertNotIn("Review patterns against the task and existing system:", output)
         self.assertIn("Cold read.", output)
         self.assertIn('Largest text: h1 "Tide table", 32 px, 2.0 times the usual text', output)
         self.assertEqual(self.images(), ["page-1280.png", "page-390.png"])
         self.assertEqual(list(self.scratch.glob("el-*")), [])
+
+    def test_svg_text_and_links_are_measured(self):
+        svg = """<svg width="300" height="100"><text y="35" font-size="32">Upper reach</text>
+        <a href="#lock"><text y="82" font-size="20">Lock</text></a></svg>"""
+        output = self.look(self.page('<!doctype html><html lang="en">' + svg))
+        self.assertIn('Largest text: text "Upper reach", 32 px', output)
+        self.assertNotIn("control without a name", output)
 
     def test_contrast_counts_the_opacity_of_a_container(self):
         # #222 on #eee, both at half strength over white: (0.926 + 0.05) / (0.281 + 0.05)
@@ -137,7 +145,7 @@ class LookTests(unittest.TestCase):
         head = '<!doctype html><html lang="en"><meta name="viewport" content="width=device-width"><style>'
         output = self.look(self.page(f"{head}{css}</style><h1>Today</h1>{html}"))
         self.assertNotIn("Fix:", output)
-        self.assertNotIn("every other page. Keep", output)
+        self.assertNotIn("Review patterns against the task and existing system:", output)
 
     def test_a_dark_theme_is_shown_and_measured(self):
         dark = "<style>@media (prefers-color-scheme: dark) { body { background: #111; color: #333 } }</style>"

@@ -38,7 +38,9 @@ on the same fixtures, including empty periods, and preserve the export format.
 
 [SKILL.md](el/SKILL.md) is the whole contract on one page. Its [routing table](el/SKILL.md#2-open-the-references) sends each kind of change to one to three references, and the agent opens only those.
 
-For a new screen, say who uses it, what they decide there and which data is real. EL asks for the value people decide by to be drawn, not printed on a card. For a redesign, name what can change and what must stay familiar.
+When extending a product, point to a similar task. EL follows that interaction through feedback and recovery. Matching tasks share the flow. Tasks that only look alike can use the same controls while keeping their rules separate.
+
+For a new identity, describe the audience, the decision and the real content. EL starts the page from a stage: the subject drawn large on its own color, the control beside its effect and every fact in the first view. For a redesign, name the surface that can change and what must stay familiar.
 
 ### Scripts
 
@@ -97,7 +99,7 @@ These commands check metadata, relative links, reference routing, rule IDs, cont
 EL_PG='host=localhost user=postgres password=postgres' python3 evals/shapes/test_backend_sql.py
 ```
 
-To compare agent behavior, run the [service and screen exercises](evals/scenarios.md#services-and-screens), the [C, Go and Rust exercises](evals/scenarios.md#executable-boundary-cases) or the [other scenarios](evals/scenarios.md#cases). See the [0.8.0 trial record](evals/results/0.8.0.md) for results and limits.
+To compare agent behavior, run the [service and screen exercises](evals/scenarios.md#services-and-screens), the [C, Go and Rust exercises](evals/scenarios.md#executable-boundary-cases) or the [other scenarios](evals/scenarios.md#cases). The [paired interface trials](evals/interface/README.md) compare behavior and reading cost on fixed inputs. See the [0.9.0 trial](evals/results/stage.md), its earlier [refined](evals/results/refined.md) and [first](evals/results/0.9.0.md) drafts and [0.8.0 development record](evals/results/0.8.0.md) for methods and limits.
 
 ## License
 

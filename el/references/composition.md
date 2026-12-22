@@ -2,15 +2,13 @@
 
 For a whole screen or page: which form the information takes, how to draw it true and what leads. [Design](design.md) covers states, forms and access.
 
-## Finish one sentence
+## First glance
 
-"In one second a person sees that …": a gap, an overlap, a limit, an order, a change. When nothing finishes it, a line of text is enough.
-
-Then name the two demands that fight on this screen, such as *every appointment visible* and *the next action obvious*. Look for the form that gives both in full. Half of each is the template.
+Name the one relationship someone should see immediately and the action it enables. If text suffices, use it. Resolve competing needs together, such as keeping the day visible while making the next appointment obvious.
 
 ## Choose the form
 
-Habit offers a grid of cards, a row of metric tiles, a list of dates and a dialog per record. Take the form of the need:
+Keep a working pattern. Otherwise choose by need. These are examples.
 
 | People need to | Form | It stays true when |
 | --- | --- | --- |
@@ -19,6 +17,7 @@ Habit offers a grid of cards, a row of metric tiles, a list of dates and a dialo
 | Know who is next | Queue | The wait is printed large and sets the order |
 | Know how many are left | Units | One mark per item, the taken ones as outlines; past about 60 use a bar |
 | Know how close a limit is | Scale | It starts at zero, the limit is marked, an excess is drawn past it |
+| Choose between two | Both on one scale | Each keeps its figures in view, the choice moves emphasis |
 | See which is larger | Bars | They start at zero, are sorted and carry the value at the tip |
 | See what changed and when | Line | The event is marked on it, one series is strong, names sit at the line's end |
 | Follow a balance | Ledger | Printed lines add up to the printed total, which comes last and largest |
@@ -53,12 +52,10 @@ Lanes need no library:
 
 ## Compose the screen
 
-- **One element leads,** by area or by type: twice the next on a working screen, four times the usual text on a public page. The rest shares two sizes.
-- **The shape speaks first.** Cover the headings: the form alone still says what kind of information this is.
-- **Equal boxes only for equal things.** Uneven importance gets uneven space.
-- **A working screen borrows little** from its subject: letters, color, density and one signature. Navigation and controls stay the ones people already know.
-- **A public page is a sequence.** The first view gives the offer and the action. Each section answers the next question a visitor has in about forty words, with its evidence beside it: price, photograph, schedule, proof. Change scale from one to the next and stop when the questions end.
-- **Recompose for the phone.** Keep the leading element, turn the axis, put the action within reach of the thumb. Shrinking is not composing.
+- Give the deciding element the strongest position, size or contrast. Comparable peers get comparable space. Hide the headings and the relationship should still read.
+- In tools keep familiar controls and navigation. Give the content one signature drawn from the subject.
+- On public pages put the promise and action first. Answer remaining questions in order with evidence, varying scale. Stop when the task is complete.
+- Start narrow. Keep cause and effect together within reach. Reorient the composition as space changes. Keep essential details in view and let text wrap.
 
 ## Let someone read it cold
 

@@ -1,0 +1,62 @@
+{
+  "commute": [
+    "Marlow Ridge Clinic wants staff to compare getting to its new site. By shuttle: 34 minutes, $2.50 per trip, departures every 20 minutes. By bicycle: 26 minutes, $0 per trip, 7.4 kilometres with 38 secure racks.",
+    "Shuttle",
+    "Bicycle",
+    "button"
+  ],
+  "folktale": [
+    "Our Hollow Fern Story Society is presenting one fable from both sides. The fox says she borrowed three pears during a drought and returned seeds. The farmer says twelve pears vanished, leaving only five for market. Let readers compare accounts.",
+    "Fox",
+    "Farmer",
+    "select"
+  ],
+  "kettle": [
+    "Tovren Outdoor needs a demonstration of its folding camp kettle. Opened, it holds 900 millilitres and stands 14 centimetres tall. Folded, it stands 5 centimetres tall and fits inside a cooking pot. Its weight stays 280 grams.",
+    "Opened",
+    "Folded",
+    "checkbox"
+  ],
+  "commons": [
+    "For a civic museum exhibit, Pellam Commons asks visitors to picture 100 shared apples. Under equal shares, four households receive 25 each. Under need-based shares, households of one, two, three and four people receive 10, 20, 30 and 40.",
+    "Equal",
+    "Need",
+    "button"
+  ],
+  "parking": [
+    "Brindle Street Arts Centre wants visitors to compare parking passes. A day pass costs $9 and allows one entry over 12 hours. A monthly pass costs $126, allows unlimited entry for 30 days, and includes two guest vouchers.",
+    "Daily",
+    "Monthly",
+    "select"
+  ],
+  "mural": [
+    "The Oster Vale Heritage Circle is publishing a feature on its station mural. The 1958 version showed six farm workers and one steam train. The 1994 repainting showed eleven residents, an electric tram and a new public library.",
+    "1958",
+    "1994",
+    "checkbox"
+  ],
+  "backpack": [
+    "Kestrel Finch Gear wants shoppers to understand its expanding daypack. Compact size holds 18 litres, measures 16 centimetres deep and takes a 13-inch laptop. Expanded size holds 27 litres, measures 24 centimetres deep and adds room for shoes.",
+    "Compact",
+    "Expanded",
+    "button"
+  ],
+  "memory": [
+    "An exhibition from the fictional Quillon Institute explores how retelling can change a memory. First account: Tuesday, a green bicycle, two friends, light rain. Later account: Friday, a blue bicycle, three friends, no rain. Present both without declaring motives.",
+    "Original",
+    "Retold",
+    "select"
+  ],
+  "watering": [
+    "Juniper Yard Cooperative needs members to compare garden watering methods for one 20-square-metre plot. Hand watering uses 90 litres weekly and takes 45 minutes. Drip watering uses 55 litres weekly, takes 10 minutes and costs $48 to install.",
+    "Hand",
+    "Drip",
+    "checkbox"
+  ],
+  "editorial": [
+    "The Lantern Gazette is running two opinions about opening a town square to evening markets. Supporters cite 24 vendor spaces and Friday trade until 9 p.m. Opponents cite 16 households beside the square and 30 fewer parking spaces.",
+    "Support",
+    "Oppose",
+    "button"
+  ]
+}

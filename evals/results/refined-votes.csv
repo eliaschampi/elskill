@@ -1,0 +1,11 @@
+case,quality_new_first,quality_old_first,quality,originality_new_first,originality_old_first,originality
+commute,old,old,old,new,new,new
+folktale,new,tie,tie,old,old,old
+kettle,old,old,old,old,old,old
+commons,tie,old,tie,old,new,tie
+parking,new,new,new,old,old,old
+mural,old,old,old,tie,tie,tie
+backpack,old,old,old,old,old,old
+memory,new,old,tie,old,tie,tie
+watering,old,old,old,new,new,new
+editorial,new,new,new,new,new,new

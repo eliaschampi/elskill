@@ -23,7 +23,7 @@ const PATIENCE = 60_000
 const QUESTIONS = `Cold read. Open the images and answer before you reread the brief or the code. For a public page or a main screen, let a fresh agent answer from the images alone.
 1. What is this, who is it for, and what should that person do first?
 2. What do you see first, second and third?
-3. What does it help to decide, and which figure decides it?
+3. What drives the decision? What feels specific to this product?
 4. Which other product could use this page unchanged?
 5. What could go with nothing lost? What is cut, faint or far from what it describes?
 A wrong answer is a defect of the page. Fix the largest and look again.`
@@ -96,15 +96,16 @@ function connect(browser, profile) {
 	return { send, listeners, close }
 }
 
-/** Runs inside the page: what must be fixed, what makes it look like every other page, and its largest text. */
+// Runs in the page. SVG elements lack innerText.
 function measure() {
 	const CONTROL = 'button, a, input, select, textarea, label, [role=button]'
 	const styleOf = (element) => getComputedStyle(element)
 	const px = (value) => Number.parseFloat(value) || 0
 	const box = (element) => element.getBoundingClientRect()
 	const seen = (element) => element.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && element.getClientRects().length > 0
+	const textOf = (el) => (el.innerText ?? el.textContent).trim()
 	const describe = (element) => {
-		const text = (element.innerText || element.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ')
+		const text = (textOf(element) || element.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ')
 		const name = element.tagName.toLowerCase() + (element.classList[0] ? `.${element.classList[0]}` : '')
 		return text ? `${name} "${text.length > 34 ? `${text.slice(0, 32)}…` : text}"` : name
 	}
@@ -190,13 +191,13 @@ function measure() {
 		const controls = [...document.querySelectorAll('button, a[href], input:not([type=hidden]), select, textarea, [role=button]')].filter(seen)
 		const named = (control) => {
 			const field = /^(INPUT|SELECT|TEXTAREA)$/.test(control.tagName)
-			return (!field && control.innerText.trim()) || control.getAttribute('aria-label') || control.getAttribute('aria-labelledby') || control.title || control.labels?.length || control.querySelector('img[alt]:not([alt=""]), svg title') || (/submit|reset|button/.test(control.type) && control.value)
+			return (!field && textOf(control)) || control.getAttribute('aria-label') || control.getAttribute('aria-labelledby') || control.title || control.labels?.length || control.querySelector('img[alt]:not([alt=""]), svg title') || (/submit|reset|button/.test(control.type) && control.value)
 		}
 		report('control without a name', controls.filter((control) => !named(control)))
 		const scrolls = (element) => /auto|scroll/.test(styleOf(element).overflow) && (element.scrollWidth > element.clientWidth + 1 || element.scrollHeight > element.clientHeight + 1)
 		report('scroll area the keyboard cannot reach', all.filter((element) => scrolls(element) && element.tabIndex < 0 && !element.querySelector('a[href], button, input, select, textarea, [tabindex="0"]')))
 		const words = (text) => (text ?? '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
-		report('aria-label without the visible text', controls.filter((control) => control.hasAttribute('aria-label') && !words(control.getAttribute('aria-label')).includes(words(control.innerText))), (control) => `, heard as "${control.getAttribute('aria-label').slice(0, 40)}"`)
+		report('aria-label without the visible text', controls.filter((control) => control.hasAttribute('aria-label') && !words(control.getAttribute('aria-label')).includes(words(textOf(control)))), (control) => `, heard as "${control.getAttribute('aria-label').slice(0, 40)}"`)
 		const small = (control) => (box(control).width < 24 || box(control).height < 24) && styleOf(control).display !== 'inline' && !/checkbox|radio/.test(control.type)
 		report('target under 24 px', controls.filter(small), (control) => `, ${Math.round(box(control).width)} x ${Math.round(box(control).height)}`)
 		return found
@@ -225,7 +226,7 @@ function measure() {
 		if (all.some((element) => /gradient/.test(styleOf(element).backgroundImage) && (styleOf(element).backgroundImage.match(/(rgba?|oklch|color)\([^)]*\)/g) ?? []).some((color) => oklch(rgba(color)).chroma > 0.1 && near(oklch(rgba(color)).hue, 295)))) found.push('violet gradient')
 
 		report('gradient text', all.filter((element) => styleOf(element).backgroundClip === 'text'))
-		report('emoji as icons', written.filter((element) => /^\p{RGI_Emoji}+$/v.test(element.innerText.trim())))
+		report('emoji as icons', written.filter((element) => /^\p{RGI_Emoji}+$/v.test(textOf(element))))
 		report('small capitals above or beside a title', written.filter((element) => styleOf(element).textTransform === 'uppercase' && px(styleOf(element).fontSize) < 15 && !element.closest(`${CONTROL}, th`)))
 		report('pill labels', written.filter((element) => {
 			const { width, height } = box(element)
@@ -257,7 +258,7 @@ function measure() {
 	function largest() {
 		const size = (element) => px(styleOf(element).fontSize)
 		const letters = new Map()
-		for (const element of written) letters.set(size(element), (letters.get(size(element)) ?? 0) + element.innerText.trim().length)
+		for (const element of written) letters.set(size(element), (letters.get(size(element)) ?? 0) + textOf(element).length)
 		const usual = [...letters].sort((one, two) => two[1] - one[1])[0]?.[0]
 		const first = written.toSorted((one, two) => size(two) - size(one))[0]
 		return first ? `${describe(first)}, ${Math.round(size(first))} px, ${(size(first) / usual).toFixed(1)} times the usual text` : 'none'
@@ -346,7 +347,7 @@ try {
 
 	const list = (title, lines) => lines.length && console.log(`\n${title}\n${lines.map((line) => `- ${line}`).join('\n')}`)
 	list('Fix:', [...failures, ...[...problems].map(([problem, views]) => `${problem} [${views.join(', ')}]`)])
-	list('Found on every other page. Keep one only when something in this subject asks for it:', result.signs)
+	list('Review patterns against the task and existing system:', result.signs)
 	console.log(`\nLargest text: ${result.largest}\n\n${QUESTIONS}`)
 	finish(0)
 } catch (error) {

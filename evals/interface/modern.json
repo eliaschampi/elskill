@@ -1,0 +1,8 @@
+{
+  "cutroom": [
+    "Build a modern responsive product launch site for Cutroom, a browser-based spoken audio editor. The homepage is a working visual demo of removing pauses from a three-part recording. The sample starts with 12 seconds of speech, a 4 second pause, 18 seconds of speech, a 6 second pause and 20 seconds of speech. Preserve the order and lengths of the speech. Show the total duration in seconds as a number in #duration and let visitors audition the edit visually and undo it. No audio, upload, sign-up or external service.",
+    "Original",
+    "Trimmed",
+    "button"
+  ]
+}

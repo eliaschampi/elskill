@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Field desk</title>
+<style>
+body { font: 18px system-ui; margin: 1rem; color: #142533; background: white }
+nav { display: flex; flex-wrap: wrap; gap: .5rem }
+button { font: inherit; color: white; background: #18483a; padding: .5rem; border: 0 }
+</style>
+<nav></nav>
+<main></main>
+<script>
+const nav = document.querySelector('nav')
+const main = document.querySelector('main')
+function register(name, open) {
+  const tab = document.createElement('button')
+  tab.textContent = name
+  tab.onclick = () => {
+    const title = document.createElement('h1')
+    title.textContent = name
+    main.replaceChildren(title)
+    open()
+  }
+  nav.append(tab)
+}
+function command(label, run) {
+  const button = document.createElement('button')
+  button.textContent = label
+  button.onclick = run
+  main.append(button)
+  button.focus()
+}
+function depot(name, item) {
+  let held = false
+  register(name, () => {
+    const status = document.createElement('p')
+    status.setAttribute('role', 'status')
+    const label = () => held ? 'Release' : 'Hold'
+    const show = () => { status.textContent = item + (held ? ' on hold' : ' available') }
+    show()
+    main.append(status)
+    command(label(), function () {
+      held = !held
+      this.textContent = label()
+      show()
+    })
+  })
+}
+depot('Optics', 'Prism')
+depot('Audio', 'Boom')
+depot('Lighting', 'Flash')
+depot('Power', 'Cell')
+nav.firstChild.click()
+</script>
+</html>

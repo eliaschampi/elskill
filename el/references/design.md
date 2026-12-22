@@ -1,10 +1,11 @@
 # Design
 
-For screens people work in: structure, states, forms, words and access. Keep the project's design system unless the brief replaces it. A whole screen also needs [Composition](composition.md); a product with no look of its own yet, a public page or a redesign also needs [Direction](design-direction.md).
+Keep the project's system unless the brief replaces it. See [Composition](composition.md) for screens and [Direction](design-direction.md) for original work.
 
 ## Contents
 - Start from the work
-- Lay out a working screen
+- List layout
+- Across screens
 - Give every state a next step
 - Forms and saves
 - Build from the system
@@ -14,16 +15,18 @@ For screens people work in: structure, states, forms, words and access. Keep the
 
 ## Start from the work
 
-Before any layout, write down who does this, how often, what they compare and what they decide. The relationship in the data picks the form, and [Composition](composition.md) has the forms. Without that answer everything becomes cards and tiles.
+Identify user, frequency, comparison and decision. Trace A3’s closest flow through action, feedback and recovery. Preserve terminology, shortcuts and focus order unless broken or explicitly replaced.
 
-## Lay out a working screen
+## List layout
 
 1. **Header:** title, scope in force (branch, period), one primary action, the rare ones in a menu.
 2. **Summary,** only if it answers the screen's question: two to four figures from the server.
 3. **Filters,** with the active ones visible and kept in the URL. Lists, figures, exports and writes use the applied values, never a filter still being typed.
 4. **One result set,** paged, with its own states.
-5. **Actions on their object:** page, section, row or dialog (**D14**).
 
+## Across screens
+
+- **Actions on their object:** page, section, row or dialog (**D14**).
 - **D9. Make the next action obvious** and short to reach, by keyboard too. Repeated work deserves shortcuts, a sensible default and focus that lands where typing continues.
 - **D13. Density follows the decision.** Everything read together fits one view. Compare with the tools experts use all day, not with a marketing page.
 - **D15. Order columns by the decision.** One identifying field first, then the values that drive the action. Each field people compare or sort has its own labeled column. A second identifier gets its own column when it is compared, otherwise it lives in the detail. End-align figures, show the sort, keep headers when narrow. Hide a column while a filter fixes its value for every row.
@@ -62,20 +65,20 @@ Before any layout, write down who does this, how often, what they compare and wh
 ## Build from the system
 
 - **D2. Extend the design system** through its public components, variants and tokens (**D3**). No second kit or icon set, no private selectors, no default changed for one screen. After changing a shared token or component, look at another screen that uses it.
-- **D34. Reuse without repurposing.** If the render shows a gap, add a variant for the new role instead of changing what other screens use.
+- **D34. Share by behavior.** Reuse the flow for matching tasks and states. For visual similarity alone, share primitives. Compose locally. Add a variant only for a proven gap within the same contract.
 - **D32. A surface has a role.** Group with space first. A card is one item or task and never holds another card. Elevation means a layer.
 - **D4. Color carries meaning** with text or shape beside it. The brand color never stands for success or danger.
-- **D8. Everything visible works and is true.** No dead controls, invented figures or decorative status.
+- **D8. Everything visible works and is true.** No dead controls, invented figures or decorative status. Keep only what the task needs.
 - **D50. Untrusted content renders as text** or passes a sanitizer, and links accept known schemes only.
 - **D38. Menus, dialogs and pickers use a proven primitive.** Try them at the edges of the window.
 
 ## Access
 
 - **D39. Native elements first.** Links go, buttons act, labels name, headings structure, tables have headers. **D42.** Nothing interactive inside something clickable.
-- **D40.** Icon buttons and dialogs have names, repeated actions name their row, informative images have alternatives, errors are tied to inputs and important changes are announced once.
+- **D40.** Use visible labels as accessible names. Icon buttons and dialogs have names, repeated actions name their row, informative images have alternatives, errors are tied to inputs and important changes are announced once.
 - **D41.** Everything works by keyboard, in visual order, with visible focus. Focus enters a dialog, stays there and returns where it was.
 - **D37. Combine the stresses:** a narrow window with enlarged text, the longest name in the table, a resize in the middle of the task.
-- Web floor, [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/): text contrast 4.5:1, large text and controls 3:1, text at 200%, no sideways scroll at 320 px, targets of 24 px. A finished or cancelled row gets a quieter color that still passes, not `opacity`.
+- Web floor, [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/): text contrast 4.5:1, large text and controls 3:1, text at 200%, no sideways scroll at 320 px, targets of 24 px. Check secondary text too. Use a passing color for finished or cancelled rows, never `opacity`.
 
 ## Words
 
@@ -86,4 +89,4 @@ Before any layout, write down who does this, how often, what they compare and wh
 
 ## Look at the result
 
-Run `node scripts/look.mjs <file-or-url>`, open the images, fix what it measures and do the cold read it prints. Repeat with real content: the longest label, zero rows, one, hundreds, an error. Finish the task with the keyboard alone. Remove color: the order of importance holds. Fix blocked tasks and false states across the flow before polishing one view.
+Use A19 with long labels, zero, one and hundreds of real rows, and errors. Complete the task by keyboard. Check hierarchy without color. Compare the actual object before, after and on reversal. A changed label alone proves little. Fix blocked tasks and false states first.
