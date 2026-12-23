@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // el look: opens a page in an installed Chromium browser and shows what people get.
-// Usage: node look.mjs <file.html | url> [out-dir]
+// Usage: node look.mjs [--system] <file.html | url> [out-dir]
+// Pass --system (or EL_SYSTEM=1) inside an existing design system or tool to hide template-pattern prompts.
 // Needs Node 22 and Chrome, Chromium, Brave or Edge (or EL_BROWSER). Uses an empty temporary profile, never yours.
 // EL_COOKIE="name=value; other=value" opens a page behind a sign-in with a development session.
 // Writes PNGs at 390 and 1280 px, plus the dark theme when the page has one, and lists what it measured.
@@ -89,7 +90,15 @@ function connect(browser, profile) {
 		})
 	const close = () => {
 		// The launcher can be a shell script, so a browser that ignores the pipe is ended with its whole group.
-		setTimeout(() => process.kill(-child.pid, 'SIGKILL'), 5000)
+		const kill = setTimeout(() => {
+			try {
+				process.kill(-child.pid, 'SIGKILL')
+			} catch (error) {
+				if (error.code !== 'ESRCH') throw error
+			}
+		}, 5000)
+		kill.unref()
+		ended.finally(() => clearTimeout(kill))
 		commands.end()
 		return ended
 	}
@@ -97,7 +106,7 @@ function connect(browser, profile) {
 }
 
 // Runs in the page. SVG elements lack innerText.
-function measure() {
+function measure(theme = 'light') {
 	const CONTROL = 'button, a, input, select, textarea, label, [role=button]'
 	const styleOf = (element) => getComputedStyle(element)
 	const px = (value) => Number.parseFloat(value) || 0
@@ -138,6 +147,20 @@ function measure() {
 		const b = 0.0259 * long + 0.7828 * medium - 0.8087 * short
 		return { lightness: 0.2105 * long + 0.7936 * medium - 0.0041 * short, chroma: Math.hypot(a, b), hue: ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360 }
 	}
+	const ratio = (one, two) => {
+		const [high, low] = [luminance(one), luminance(two)].sort((a, b) => b - a)
+		return (high + 0.05) / (low + 0.05)
+	}
+	const base = theme === 'dark' ? [0, 0, 0, 1] : [255, 255, 255, 1]
+	const paintedGround = (element) => {
+		let ground = [0, 0, 0, 0]
+		for (let node = element; node; node = node.parentElement) {
+			const { backgroundImage, backgroundColor, opacity } = styleOf(node)
+			if (backgroundImage !== 'none' && ground[3] < 1) return null
+			ground = over(ground, rgba(backgroundColor)).map((value, index) => (index === 3 ? value * opacity : value))
+		}
+		return over(ground, base)
+	}
 	/** The text color and the color behind it, faded by the opacity of every container. Null when an image or gradient makes them unknowable. */
 	const painted = (element) => {
 		let text = rgba(styleOf(element).color)
@@ -149,11 +172,12 @@ function measure() {
 			text = fade(text)
 			ground = fade(ground)
 		}
-		return [text, ground].map((color) => over(color, [255, 255, 255, 1]))
+		return [text, ground].map((color) => over(color, base))
 	}
 
 	const all = [...document.body.querySelectorAll('*')].filter(seen)
 	const written = all.filter((element) => !element.closest('script, style, noscript, [aria-hidden=true], :disabled') && [...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.data.trim()))
+	const verify = []
 
 	function problems() {
 		const found = []
@@ -163,11 +187,32 @@ function measure() {
 		if (extra > 1) report(`${extra} px of sideways scroll`, [all.filter((element) => box(element).right > edge + 1).at(-1) ?? document.body])
 		report('text under 11 px', written.filter((element) => px(styleOf(element).fontSize) < 11), (element) => `, ${styleOf(element).fontSize}`)
 		const contrast = (element) => {
-			const [high, low] = (painted(element)?.map(luminance) ?? [Infinity, 0]).sort((one, two) => two - one)
-			return (high + 0.05) / (low + 0.05)
+			if (styleOf(element).backgroundClip === 'text') return null
+			const pair = painted(element)
+			return pair ? ratio(pair[0], pair[1]) : null
 		}
 		const enough = ({ fontSize, fontWeight }) => (px(fontSize) >= 24 || (px(fontSize) >= 18.66 && Number(fontWeight) >= 700) ? 3 : 4.5)
-		report('text with too little contrast', written.filter((element) => contrast(element) < enough(styleOf(element))), (element) => `, ${contrast(element).toFixed(1)}:1`)
+		const textRatios = written.map((element) => [element, contrast(element)])
+		report('text with too little contrast', textRatios.filter(([element, value]) => value !== null && value < enough(styleOf(element))).map(([element]) => element), (element) => `, ${contrast(element).toFixed(1)}:1`)
+		const unverifiable = textRatios.filter(([, value]) => value === null).map(([element]) => element)
+		if (unverifiable.length) verify.push(counted('text over gradient or image', unverifiable))
+		const fields = [...document.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]), select, textarea')].filter((element) => seen(element) && !element.disabled && box(element).width >= 24 && box(element).height >= 16)
+		const boundaryContrast = (field) => {
+			const style = styleOf(field)
+			const parentGround = paintedGround(field.parentElement)
+			if (parentGround === null || style.backgroundImage !== 'none') return null
+			let best = ratio(over(rgba(style.backgroundColor), parentGround), parentGround)
+			for (const side of ['Top', 'Right', 'Bottom', 'Left']) {
+				if (px(style[`border${side}Width`]) > 0 && style[`border${side}Style`] !== 'none') {
+					best = Math.max(best, ratio(over(rgba(style[`border${side}Color`]), parentGround), parentGround))
+				}
+			}
+			return best
+		}
+		report('control boundary with too little contrast', fields.filter((field) => {
+			const value = boundaryContrast(field)
+			return value !== null && value < 3
+		}), (field) => `, ${boundaryContrast(field).toFixed(1)}:1`)
 		/** Text a container hides in part. Text people can scroll to, or that is hidden on purpose, does not count. */
 		const cut = (element) => [...element.childNodes].filter((node) => node.nodeType === Node.TEXT_NODE && node.data.trim()).some((node) => {
 			const range = document.createRange()
@@ -264,11 +309,13 @@ function measure() {
 		return first ? `${describe(first)}, ${Math.round(size(first))} px, ${(size(first) / usual).toFixed(1)} times the usual text` : 'none'
 	}
 
-	return { problems: problems(), signs: signs(), largest: largest() }
+	return { problems: problems(), verify, signs: signs(), largest: largest() }
 }
 
-const [page, folder] = process.argv.slice(2)
-if (!page) stop('usage: node look.mjs <file.html | url> [out-dir]')
+const rawArgs = process.argv.slice(2)
+const systemMode = rawArgs.includes('--system') || process.env.EL_SYSTEM === '1'
+const [page, folder] = rawArgs.filter((arg) => arg !== '--system')
+if (!page) stop('usage: node look.mjs [--system] <file.html | url> [out-dir]')
 const address = /^(https?|file):/.test(page) ? page : existsSync(page) ? pathToFileURL(resolve(page)).href : stop(`no file ${page}`)
 const browser = findBrowser() ?? stop('no Chromium browser found; set EL_BROWSER, or open the page yourself')
 const out = resolve(folder ?? mkdtempSync(join(tmpdir(), 'el-look-')))
@@ -316,7 +363,13 @@ try {
 		const { errorText } = await tell('Page.navigate', { url: address })
 		if (errorText) throw new Error(`cannot open ${address}: ${errorText}`)
 		await ready
-		await evaluate('document.fonts.ready.then(() => new Promise((done) => setTimeout(done, 600)))')
+		await evaluate(`document.fonts.ready.then(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))).then(() => {
+			const finite = document.getAnimations().filter((a) => {
+				const timing = a.effect?.getComputedTiming?.()
+				return timing && Number.isFinite(timing.duration) && timing.iterations !== Infinity
+			}).map((a) => a.finished)
+			return finite.length ? Promise.race([Promise.allSettled(finite), new Promise((done) => setTimeout(done, 400))]) : undefined
+		})`)
 	}
 	const save = async (name, width) => {
 		const height = Math.min(TALLEST, await evaluate('Math.max(innerHeight, document.documentElement.scrollHeight)'))
@@ -327,27 +380,30 @@ try {
 	const paint = () => evaluate('[document.body, document.documentElement].map((element) => getComputedStyle(element).backgroundColor + getComputedStyle(element).color).join()')
 
 	const problems = new Map()
-	const inspect = async (label) => {
-		const result = await evaluate(`(${measure})()`)
+	const verify = new Map()
+	const inspect = async (label, theme) => {
+		const result = await evaluate(`(${measure})(${JSON.stringify(theme)})`)
 		for (const problem of result.problems) problems.set(problem, [...(problems.get(problem) ?? []), label])
+		for (const item of result.verify) verify.set(item, [...(verify.get(item) ?? []), label])
 		return result
 	}
 	let result
 	for (const view of VIEWS) {
 		await open(view, 'light')
-		result = await inspect(view.width)
+		result = await inspect(view.width, 'light')
 		if (view.width !== 768) await save(`page-${view.width}.png`, view.width)
 	}
 	const day = await paint()
 	await open(VIEWS.at(-1), 'dark')
 	if ((await paint()) !== day) {
-		await inspect('dark')
+		await inspect('dark', 'dark')
 		await save('page-1280-dark.png', 1280)
 	}
 
 	const list = (title, lines) => lines.length && console.log(`\n${title}\n${lines.map((line) => `- ${line}`).join('\n')}`)
 	list('Fix:', [...failures, ...[...problems].map(([problem, views]) => `${problem} [${views.join(', ')}]`)])
-	list('Review patterns against the task and existing system:', result.signs)
+	list('Verify contrast manually:', [...verify].map(([item, views]) => `${item} [${views.join(', ')}]`))
+	if (!systemMode) list('Review patterns against the task and existing system:', result.signs)
 	console.log(`\nLargest text: ${result.largest}\n\n${QUESTIONS}`)
 	finish(0)
 } catch (error) {

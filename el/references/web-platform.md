@@ -11,7 +11,9 @@ For CSS, motion, fonts, 3D and browser speed. Use the platform before a library,
 
 ## Native first
 
-Support as of December 2026. *Wide* works everywhere in normal use. *New* reached the last major engine on the date shown: write the plain version first and add the feature behind `@supports` or a feature test. *Partial* is an extra that nothing depends on. Check MDN when the date matters.
+**The project's declared browser floor binds** (Baseline target, browserslist, README or analytics). Raising it is a compatibility change (A2) requiring explicit authorization.
+
+Support as of December 2026. *Wide* works across modern targets without fallback. *New* reached the last major engine on the date shown: whenever the project's floor is older, write the working baseline first and layer the new feature behind `@supports` or a feature test. A library must never leave essential controls (menus, selects, tooltips, dialogs) broken on supported engines. *Partial* is an extra nothing depends on. Check MDN when the date matters.
 
 | Need | Use | Support |
 | --- | --- | --- |
@@ -34,6 +36,14 @@ Support as of December 2026. *Wide* works everywhere in normal use. *New* reache
 | Release resources at the end of a block | `using` | New 2026-12 |
 | Styled `<select>`, `if()`, `interpolate-size`, masonry lanes, `corner-shape` | | Partial |
 
+```css
+/* Progressive upgrade: baseline placement works before anchor positioning. */
+.menu { position: fixed; inset: auto var(--edge) var(--edge); }
+@supports (position-area: block-end) {
+	.menu { inset: auto; position-anchor: --trigger; position-area: block-end span-inline-end; }
+}
+```
+
 ## Tokens
 
 Use the project's roles. For a new owner, primitives feed semantic roles and components read only the roles; start from [theme.css](../assets/theme.css). Dark mode remaps roles and gets lighter as surfaces rise. In OKLCH, chroma beyond what the screen can show shifts the hue, so lower it near white and black. Unlayered CSS beats every layer: give library styles a layer and product rules their own.
@@ -52,7 +62,7 @@ Say what change the motion explains. If there is none, leave it out.
 - Leave faster than you arrive. Ease out on arrival. Working screens answer at once and never play an entrance.
 - Animate transform and opacity. For size changes use a view transition or grid rows, not `width`, `height` or `top`.
 - Content is visible at rest, so a failed script never hides it. Hover moves a child, never the element under the pointer.
-- `prefers-reduced-motion` removes travel and keeps the fade or color that carries meaning. Loops stop off screen. Sound never starts alone.
+- `prefers-reduced-motion` removes travel and keeps the fade or color that carries meaning. In a library, never place `* { transition-duration: 0s !important }` inside `@layer`: layered `!important` overrides unlayered consumer CSS and strips meaningful fades. Loops stop off screen. Sound never starts alone.
 - Judge a recording, entering and leaving, in both motion modes.
 
 ## 3D and scroll scenes

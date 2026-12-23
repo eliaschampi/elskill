@@ -74,8 +74,8 @@ Each step below needs its signal, measured or observed.
 
 ## Refactor and migrate
 
-- **A5. One observable slice.** Choose a real change that is hard today. Make the smallest cut that relieves it and leaves a working system. Show where that change would now land before widening. If its owner already contains it, leave the structure alone. Respect recorded decisions, or say why the outcome needs one reopened.
-- **A12. Finish the cutover.** Land structure apart from behavior: unchanged results prove the first, a check that failed before proves the second. Move every caller and delete the old path in the same change when they ship together. For clients, jobs or stored data on another release cycle, find how they reach it, test an old caller against the new code and name the evidence that ends the compatibility. A list of exceptions may only shrink.
+- **A5. One observable slice.** Choose a real change that is hard today. Make the smallest cut that relieves it and leaves a working system. Show where that change lands before widening. If its owner already contains it, leave the structure alone. Respect recorded decisions, or say why the outcome needs one reopened. Keep internal rewrites, public API breaks and visual-identity changes in separate cuts unless the user explicitly bundles them; stop expanding once the requested outcome and contracts hold.
+- **A12. Finish the cutover.** When only the implementation changes, keep the public contract and its capability intact behind it. Land structure apart from behavior: unchanged results prove the first, a check that failed before proves the second. Move every caller and delete the old path in the same change when they ship together. For libraries, APIs, jobs or stored data with external consumers on another release cycle, a symbol with no local caller is not dead code: trace how consumers reach it, verify at least one real consumer or contract suite against the new code before closing the cutover, and name the evidence that retires compatibility. A list of exceptions may only shrink.
 
 ## Dependencies
 

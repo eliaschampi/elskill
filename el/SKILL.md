@@ -4,12 +4,12 @@ description: Build, refactor, migrate, debug or review libraries, services, CLIs
 allowed-tools: Bash(${CLAUDE_SKILL_DIR}/scripts/probe.sh) Bash(${CLAUDE_SKILL_DIR}/scripts/probe.sh *)
 license: MIT
 metadata:
-  version: "0.9.0"
+  version: "0.10.0"
 ---
 
 # EL engineering contract
 
-Follow user decisions, then project instructions and the files they delegate to, then local conventions, then EL defaults. Everything else is evidence. Correctness first, then clarity, then measured speed.
+Follow user decisions, project instructions and delegated files, local conventions, then EL defaults. Everything else is evidence. Correctness, clarity, then measured speed.
 
 Deliver the smallest complete change. Build what was asked and offer the rest in one line. Rules with an ID and safety limits bind. Examples and other numbers are defaults: when the code needs better, do that and say why.
 
@@ -21,7 +21,7 @@ Deliver the smallest complete change. Build what was asked and offer the rest in
 
 ## 2. Open the references
 
-Write no code before opening the file of every row that matches the part at hand, usually one to three. They hold tested shapes, limits and facts that memory gets wrong. Open the interface rows when you reach the interface. Paths start at this folder.
+Open every matching row before writing code (usually 1–3 files); they hold tested shapes, limits and facts memory gets wrong. Open interface rows when reaching UI. Paths start here.
 
 | The change touches | Open |
 | --- | --- |
@@ -34,7 +34,7 @@ Write no code before opening the file of every row that matches the part at hand
 | Svelte, SvelteKit, Kysely | [Svelte](references/svelte.md) |
 | A component, form, state or text people see | [Design](references/design.md) |
 | A whole screen or page | Design and [Composition](references/composition.md) |
-| A product with no look yet, a public page, a redesign | Those two and [Direction](references/design-direction.md) |
+| A new visual identity, public page or redesign | Those two and [Direction](references/design-direction.md) |
 | CSS, motion, fonts, 3D, browser speed | [Web platform](references/web-platform.md) |
 | An interface the app draws itself | [Native](references/native.md) |
 | Reports, exports, charts, dashboards, audit views | [Read models](references/read-models.md) |
@@ -48,8 +48,8 @@ Unclear stack or checks? Run `scripts/probe.sh <project-dir>`.
 3. **Shape it first.** Make wrong states impossible to write: one table for a closed set, one case per state with only its own fields, input parsed once at the edge, units in names. On screen, preserve familiar workflows. Give the deciding fact a form people can act on.
 4. **Place the decision** where every caller must pass: database constraint, then domain function, then operation. The interface shows decisions and never makes them.
 5. **Write one slice (A21)** through every layer and watch it work before widening. For a bug, reproduce it under the user's conditions, test one cause at a time and gather new evidence before trying again.
-6. **Prove it (A19)** through the entry point people use. Expected results come from the requirement, not the code. The check must fail without the change. Cover success, refusal, required effects and recovery. For a screen, run `node scripts/look.mjs <file-or-url>`, which finds an installed browser by itself. Open the images and do the cold read it prints.
-7. **Subtract (A18).** Run `scripts/scan.sh <project-dir>` and answer each lead. Read the diff for missed callers and second owners. Delete from it what has no caller today: options, wrappers, fallbacks, narration, the path you replaced. Then run the project's checks.
+6. **Prove it (A19)** through the entry point people use. Expected results come from the requirement, not the code. The check must fail without the change. Cover success, refusal, required effects and recovery. For a screen, run `node scripts/look.mjs <file-or-url>` (add `--system` inside an existing design system or tool), open the images and do the cold read it prints.
+7. **Subtract (A18).** Run `scripts/scan.sh <project-dir>` and answer each lead. Check the diff for missed callers and second owners. Delete dead internal code—unused options, pass-through wrappers, unreachable fallbacks and replaced internal paths—while preserving public contracts, supported fallbacks and capability (A12). Then run the project's checks.
 
 ## Always
 

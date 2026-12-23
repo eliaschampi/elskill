@@ -1,67 +1,53 @@
 # Design direction
 
-For a new identity, public page or redesign. [Design](design.md) governs behavior and access. Method informed by pbakaus/impeccable (Apache-2.0).
+For a new visual identity, public page or redesign. [Design](design.md) governs tasks, states and access. Method informed by pbakaus/impeccable (Apache-2.0).
 
 ## Scope
 
-Follow the brief. Refine within the identity, extend with existing tokens, or replace only the named surface. Preserve tasks and content. Direct boldness where it helps:
+The brief wins, explicit style choices included. Refine inside an existing identity, extend with its tokens, or replace only the named surface while preserving tasks and content.
 
 | Surface | Lead with | Protect |
 | --- | --- | --- |
-| Persuade | Offer, evidence, working action in the first view | Trust |
-| Operate | The fact that drives the decision | Familiar controls, speed, recovery |
-| Read | A distinctive opening | A quiet reading column |
-| Experience | The work itself | Unobstructed access to it |
+| Persuade (landing, pricing) | Offer, proof and working action in the first view | Trust |
+| Operate (app, admin, tool) | The fact that drives the decision | Familiar controls, speed, recovery |
+| Read (docs, article) | A distinctive opening | A quiet reading column |
+| Experience (portfolio, exhibit) | The work itself | Unobstructed access |
 
-## Stage a new identity
+- **Existing app or tool (`Operate`):** refine inside existing tokens and controls; creativity belongs to how the deciding data is represented ([Composition](composition.md)), not a new skin.
+- **Shared design system or component library:** keep default tokens neutral, rebrandable and symmetric across light and dark (grounds and neutral ink derive from the brand seed or stay neutral; brand hue keeps clear separation from success, warning and danger per D4; primitives carry no page-level ornament).
+- **New public identity (`Persuade`, `Experience`, `Read` opener):** derive an original visual point of view from the subject rather than reusing one fixed template.
 
-Habit turns every brief into one article: small label, sentence for a title, gray paragraph, button, then the subject in a card on cream or near-black. A new public page is a stage instead. Commit to it in the first line of the CSS, then keep to that line:
+## Direct a new identity
 
-`/* draw: the thing, its long axis, what changes. canvas: whose color, oklch(). title: 1 to 4 words */`
+Commit to the direction in the first line of the CSS before writing layout or styles:
 
-- **Draw** the thing itself, recognizable and large, never a chart in a card. What differs, moves or accumulates in it takes the longest axis. Name every part with its figure and leave room for the text. Parts touch or overlap only as they do in life. What holds in both states stays drawn.
-- **Canvas** is the most vivid color physically on the thing or its place, over the whole view: OKLCH lightness 0.7–0.88, chroma above 0.09, ink under 0.25. Paper is not a reason for cream, nor evening for black. A second color from the subject marks the active part.
-- **Title** names the thing and is the largest text. No introduction follows it. Letters come from the subject's signs, tools or packaging. Serif is for books.
-- **Facts** hold everything the brief states, both sides next to each other, in the first view. The control transforms the drawing and marks the active side. The other side keeps its place and full contrast.
-- **Say only what the brief says.** No invented quotes, reasons, features or places. One control with one label, and a state line that reads as a sentence.
+`/* direction: archetype, subject motif, palette source, typography */`
 
-Start from this file:
+Choose the archetype that fits the job; never force every brief into one mold:
 
-```html
-<main class="stage"><!-- add "wide" when the subject is wider than tall -->
-	<header><p>Who speaks</p><h1>Name the thing</h1></header>
-	<div class="control"><!-- the control, then its state --></div>
-	<figure class="drawing"><!-- marks in % of this area, reaching its edges --></figure>
-	<table class="facts"><!-- a column per side, a row per fact --></table>
-</main>
-```
+| Archetype | When to use | Structure |
+| --- | --- | --- |
+| Interactive stage | Visitors understand by manipulating one concrete object or comparison | Draw the subject large on a purposeful ground, place the control beside its visible effect and keep the deciding facts in view |
+| Editorial sequence | The offer unfolds through argument and proof ([Composition](composition.md)) | Promise and working action in the first view, followed by evidence sections that vary scale and density |
+| Live tool or specimen | Trying the artifact itself is the pitch | Open directly into the working artifact with quiet chrome |
+| Catalogue or exhibition | Visitors browse and compare items | Disciplined rhythm, honest specimens and direct filtering or action |
 
-```css
-.stage { min-height: 100svh; display: grid; gap: 20px 40px; padding: clamp(16px, 4vmin, 40px); background: var(--canvas); color: var(--ink); grid: "title" auto "control" auto "drawing" minmax(280px, 1fr) "facts" auto / minmax(0, 1fr) }
-.stage h1 { margin: 0; font-size: clamp(2.25rem, 11vmin, 6.5rem); line-height: 1; text-wrap: balance; overflow-wrap: anywhere }
-.stage header { grid-area: title; display: grid; gap: 12px } .stage header p { margin: 0 }
-.control { grid-area: control }
-.facts { grid-area: facts; align-self: end; width: 100%; border-collapse: collapse; overflow-wrap: anywhere }
-.drawing { grid-area: drawing; position: relative; min-width: 0; margin: 0 }
-@media (min-width: 800px) {
-	.stage { grid: "title drawing" auto "control drawing" auto "facts drawing" 1fr / minmax(0, 2fr) minmax(0, 3fr) }
-	.wide { grid: "title control" auto "drawing drawing" minmax(0, 1fr) "facts facts" auto / minmax(0, 1fr) auto }
-}
-```
-
-On a phone turn the axis, since a fixed `viewBox` only shrinks. Anything more follows below on the same canvas. Spend the code on the drawing: a few shapes, one transition, about 120 lines in all. Label sample data. Swap in another product's name: if the page still fits, draw something else.
+- **Material over clichés.** Draw colors, letters and line weight from the subject's real tools, signage, place or packaging. Refuse unmotivated category clichés and knee-jerk escapes (generic cream with terracotta, near-black with one neon, violet gradient hero) unless the brief or material genuinely calls for them. Never ban valid color families or typography by dogma.
+- **Color strategy.** Pick deliberately: restrained (tinted neutrals plus one accent; default for tools and libraries), committed (one dominant hue owning a major region), or full (three to four named roles). Pale, dark and saturated grounds are all valid when the subject and contrast earn them.
+- **Typography.** Pick a voice suited to the subject and covering every glyph the language needs (sans, serif, slab or mono). Test the real headline and body copy. Keep wrapping natural with `overflow-wrap: break-word`; reserve `anywhere` for unspaced tokens, hashes or URLs.
+- **Truth and swap test.** State only real or clearly labeled sample facts (D8). Put another product's name and text on the layout: if it fits unchanged, sharpen the subject-specific motif.
 
 ## Set the system
 
-- Outside a stage, choose restrained neutrals with an accent. Tools always do. Define only used roles across surfaces, text, actions, focus, selection, borders, statuses and data. Use OKLCH ramps with less chroma at extremes. Tint quiet ink toward its surface. Dark mode needs its own steps.
-- Tools and reading use one family. Match display type to the material and language. Test the actual headline and glyphs. Use licensed local files or system faces. Tabular figures for data.
-- Body 16 px, floor 14, functional text at least 11. Body leading 1.5–1.7, headings 1.05–1.25. Lines 45–75 characters. Tracking at least -0.04em. Space in 4 px steps, more above headings than below.
-- Match selection, caret, focus, underline, scrollbar, placeholder and native controls to the palette.
+- Primitives feed semantic roles (`canvas`, `surface`, `raised`, `ink`, `muted ink`, `action`, `focus`, `selection`, `border`, `success`, `warning`, `danger`, `data`). Components read roles only.
+- Build OKLCH ramps with lower chroma near white and black to avoid sRGB clipping and hue shifts. Give dark mode its own calibrated steps, never a mechanical inversion. When a library accepts a brand seed, derive grounds and neutral ink symmetrically in light and dark, and keep semantic states clearly separated in hue (D4).
+- Measure: body 16 px (floor 14 px; functional text at least 11 px), leading 1.5–1.7 for body and 1.05–1.25 for headings, lines of 45–75 characters, tracking no tighter than -0.04em, tabular numerals for data, 4 px spacing base, more space above a heading than below it.
+- Match what the browser draws to the palette: selection, caret, focus ring, underline, scrollbar, placeholder and native controls.
 
 ## Audit the render
 
-Use A19. Correct defects. Treat template signs as questions. Keep established patterns that work. Remove interchangeable decoration, repeated labels, empty slogans and effects unrelated to state. Does the subject still stand out?
+Run `node scripts/look.mjs <file-or-url>` (pass `--system` inside an existing design system, dashboard or component kit so legitimate cards, chips and labels are not treated as template signs). Fix measurable defects first, including 3:1 control and border contrast and any gradient or image surface flagged for manual contrast verification. Treat remaining pattern prompts as questions; keep any pattern the task or system earns.
 
-Test every theme, longest and empty content, including 320 px and intermediate widths. Keep text selectable and legible. Compare before and after with motion reduced. Show the result for human judgment.
+Test every theme, rebranded brand hues (for libraries), 320 px and intermediate widths, longest and empty content, and `prefers-reduced-motion` while keeping state-carrying fades. Show the result for human judgment.
 
-Record new visual language, component roles and open choices in `DESIGN.md`. Link the single token owner without copying values.
+Record a new visual language, component roles and open decisions in `DESIGN.md`, linking the single token owner without copying values.

@@ -64,10 +64,10 @@ Identify user, frequency, comparison and decision. Trace A3’s closest flow thr
 
 ## Build from the system
 
-- **D2. Extend the design system** through its public components, variants and tokens (**D3**). No second kit or icon set, no private selectors, no default changed for one screen. After changing a shared token or component, look at another screen that uses it.
+- **D2. Extend the design system** through its public components, variants and tokens (**D3**). No second kit or icon set, no private selectors, no default changed for one screen. After changing a shared token, default or component, check another screen and theme that use it; simplify without losing contrast, feedback, discoverability or access.
 - **D34. Share by behavior.** Reuse the flow for matching tasks and states. For visual similarity alone, share primitives. Compose locally. Add a variant only for a proven gap within the same contract.
 - **D32. A surface has a role.** Group with space first. A card is one item or task and never holds another card. Elevation means a layer.
-- **D4. Color carries meaning** with text or shape beside it. The brand color never stands for success or danger.
+- **D4. Color carries meaning** with text or shape beside it. The brand color never stands for success or danger or sits close enough in hue to be confused with them.
 - **D8. Everything visible works and is true.** No dead controls, invented figures or decorative status. Keep only what the task needs.
 - **D50. Untrusted content renders as text** or passes a sanitizer, and links accept known schemes only.
 - **D38. Menus, dialogs and pickers use a proven primitive.** Try them at the edges of the window.
@@ -78,7 +78,7 @@ Identify user, frequency, comparison and decision. Trace A3’s closest flow thr
 - **D40.** Use visible labels as accessible names. Icon buttons and dialogs have names, repeated actions name their row, informative images have alternatives, errors are tied to inputs and important changes are announced once.
 - **D41.** Everything works by keyboard, in visual order, with visible focus. Focus enters a dialog, stays there and returns where it was.
 - **D37. Combine the stresses:** a narrow window with enlarged text, the longest name in the table, a resize in the middle of the task.
-- Web floor, [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/): text contrast 4.5:1, large text and controls 3:1, text at 200%, no sideways scroll at 320 px, targets of 24 px. Check secondary text too. Use a passing color for finished or cancelled rows, never `opacity`.
+- Web floor, [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/): text contrast 4.5:1, large text, interactive controls and borders 3:1, text at 200%, no sideways scroll at 320 px, targets of 24 px. Check secondary text and verify contrast on tinted or gradient surfaces too. Use a passing color for finished or cancelled rows, never `opacity`.
 
 ## Words
 
@@ -89,4 +89,4 @@ Identify user, frequency, comparison and decision. Trace A3’s closest flow thr
 
 ## Look at the result
 
-Use A19 with long labels, zero, one and hundreds of real rows, and errors. Complete the task by keyboard. Check hierarchy without color. Compare the actual object before, after and on reversal. A changed label alone proves little. Fix blocked tasks and false states first.
+Use A19 (run `node scripts/look.mjs <file-or-url>`, adding `--system` for existing apps or kits) with long labels, zero, one and hundreds of real rows, and errors. Complete the task by keyboard. Check hierarchy without color. Compare the actual object before, after and on reversal. A changed label alone proves little. Fix blocked tasks and false states first.

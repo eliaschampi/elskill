@@ -93,7 +93,7 @@ export function collect(db: Db, actor: Actor, id: TicketId): Ticket {
 
 Volume predicts decay. Run `scripts/scan.sh`, read the diff as its next maintainer and delete from it:
 
-- a wrapper that only forwards, an option nobody passes, an interface with one implementation
-- a check the type already makes, a fallback for what cannot happen
+- a pass-through wrapper, an unused internal option, an interface with one implementation
+- a check the type already makes, a fallback for an impossible state (keep fallbacks required by supported targets)
 - comments that retell the code
-- the path your change replaced, with its copy, flags and tests
+- the internal path your change replaced, with its copy, flags and tests—never public package exports or external contracts without a cutover plan (A12)

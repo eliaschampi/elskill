@@ -68,11 +68,11 @@ class LookTests(unittest.TestCase):
             except ProcessLookupError:
                 pass
 
-    def look(self, page, expect=0, **variables):
+    def look(self, page, *flags, expect=0, **variables):
         if not shutil.which("node"):
             self.skipTest("Node is not installed")
         environment = {**os.environ, "TMPDIR": str(self.scratch), **variables}
-        result = subprocess.run(["node", str(LOOK), str(page), str(self.root / "out")], capture_output=True, text=True, env=environment, timeout=90)
+        result = subprocess.run(["node", str(LOOK), *flags, str(page), str(self.root / "out")], capture_output=True, text=True, env=environment, timeout=90)
         if "no Chromium browser found" in result.stderr and not variables:
             self.skipTest("no Chromium browser is installed")
         self.assertEqual(result.returncode, expect, result.stdout + result.stderr)
@@ -151,6 +151,32 @@ class LookTests(unittest.TestCase):
         dark = "<style>@media (prefers-color-scheme: dark) { body { background: #111; color: #333 } }</style>"
         output = self.look(self.page(SOUND + dark))
         self.assertIn("page-1280-dark.png", self.images())
+        self.assertRegex(output, r"too little contrast.*\[dark\]")
+
+    def test_system_mode_hides_pattern_prompts_but_keeps_defects(self):
+        output = self.look(self.page(DEFECTS), "--system")
+        self.assertIn("Fix:", output)
+        self.assertIn("text with too little contrast", output)
+        self.assertNotIn("Review patterns against the task and existing system:", output)
+
+    def test_gradient_contrast_is_flagged_for_manual_check(self):
+        btn = '<button style="color:#fff;background:linear-gradient(#f0f,#0ff)">Go</button>'
+        output = self.look(self.page(SOUND + btn))
+        self.assertIn("Verify contrast manually:", output)
+        self.assertIn('text over gradient or image: button "Go"', output)
+        self.assertNotIn("Verify contrast manually:", self.look(self.page(SOUND)))
+
+    def test_control_boundary_contrast_catches_faint_inputs(self):
+        faint = '<input aria-label="Email" style="min-height:40px;background:#fff;border:1px solid #e5e5e5">'
+        output = self.look(self.page(SOUND + faint))
+        self.assertIn("control boundary with too little contrast", output)
+        self.assertIn("1.3:1", output)
+        clear = '<input aria-label="Email" style="min-height:40px;background:#fff;border:1px solid #767676">'
+        self.assertNotIn("Fix:", self.look(self.page(SOUND + clear)))
+
+    def test_dark_mode_translucent_text_composes_over_dark(self):
+        dark = "<style>@media (prefers-color-scheme: dark) { body { background: rgba(255,255,255,0.06); color: #555 } }</style>"
+        output = self.look(self.page(SOUND + dark))
         self.assertRegex(output, r"too little contrast.*\[dark\]")
 
     def test_opens_a_page_behind_a_session(self):

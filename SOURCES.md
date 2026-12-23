@@ -2,6 +2,14 @@
 
 EL's guidance is written independently. The sources below inform specific decisions and provide technical references. Their code and assets are outside this package. Repository links identify the revisions consulted where available.
 
+## What informed 0.10.0
+
+0.10.0 resolves contradictions between 0.8.0 and 0.9.0 without reverting their structural gains:
+
+- **Multi-archetype direction.** `design-direction.md` demotes the interactive stage from a mandatory boilerplate (overfitted to A/B comparison briefs) to one archetype among four, restores typography and palette freedom without dogma, and distinguishes existing tools, shared rebrandable design systems and new public identities.
+- **Safe disruptive cutovers.** `SKILL.md` (`A18`), `architecture.md` (`A5`, `A12`), `code.md` and `web-platform.md` separate internal rewrites, public API breaks, browser-floor raises (`A2`) and visual-identity changes (`D2`, `D4`). Symbols with no local caller in a published library are not treated as dead code, and progressive enhancement replaces unguarded new-API assumptions.
+- **Hardened scripts and budget gate.** `look.mjs` reports gradient/image contrast for manual verification instead of skipping it, measures WCAG 1.4.11 control boundaries (3:1), composites dark mode over dark, settles deterministically, clears its shutdown timer and adds `--system`. `scan.sh` exempts `package.json` subpath entrypoints, multiline CSS custom properties and valid ARIA widget roles, and announces cap truncation. `compare_guides.py` checks package budgets instead of blocking any 1-token growth.
+
 ## What informed 0.9.0
 
 [Impeccable](https://github.com/pbakaus/impeccable) scopes a visual change to a target and records an existing system. [Taste Skill](https://github.com/Leonxlnx/taste-skill/blob/main/skills/taste-skill/SKILL.md) connects interactions to their visible consequences. EL applies these ideas in [Direction](el/references/design-direction.md) and [Design](el/references/design.md). A3 and D34 distinguish sharing a complete workflow from reusing a visual primitive. The [interface exercises](evals/interface/README.md) test both cases.

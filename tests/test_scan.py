@@ -127,6 +127,31 @@ class ScanTests(unittest.TestCase):
         self.assertEqual(output.count("src/page.ts:"), 6)
         self.assertIn("… 3 more", output)
 
+    def test_package_subpath_exports_are_not_flagged_as_unread(self):
+        self.write({
+            "package.json": '{\n  "exports": {\n    "./drive": "./dist/drive.js"\n  }\n}\n',
+            "src/lib/drive.ts": "export function formatDrive() {}\n",
+            "src/lib/internal.ts": "export function neverUsed() {}\n",
+        })
+        output = self.scan()
+        self.assertNotIn("formatDrive", output)
+        self.assertIn("neverUsed has no reader outside its file", output)
+
+    def test_multiline_css_custom_property_is_not_flagged_as_literal_color(self):
+        self.write({"src/tokens.css": ":root {\n\t--ren-color-white:\n\t\trgb(255, 255, 255);\n}\n"})
+        self.assertIn("no leads", self.scan())
+        self.write({"src/page.css": "a {\n\tcolor: rgb(255, 0, 0);\n}\n"})
+        self.assertIn("D2 literal color", self.scan())
+
+    def test_aria_widget_roles_are_not_flagged_as_clickable_text(self):
+        self.write({"src/List.svelte": '<div role="option" onclick={pick}>Item</div>\n'})
+        self.assertIn("no leads", self.scan())
+        self.write({"src/Btn.svelte": '<div role="button" onclick={pick}>Item</div>\n<div onclick={open}>Open</div>\n'})
+        output = self.scan()
+        self.assertEqual(output.count("D39 clickable text"), 1)
+        self.assertIn("src/Btn.svelte:1", output)
+        self.assertIn("src/Btn.svelte:2", output)
+
     def test_reports_nothing_to_read_and_changes_nothing(self):
         self.assertIn("unknown base", subprocess.run(["sh", str(SCAN), "missing"], cwd=self.root, capture_output=True, text=True).stderr)
         self.scan("missing", expect=2)

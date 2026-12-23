@@ -40,7 +40,7 @@ on the same fixtures, including empty periods, and preserve the export format.
 
 When extending a product, point to a similar task. EL follows that interaction through feedback and recovery. Matching tasks share the flow. Tasks that only look alike can use the same controls while keeping their rules separate.
 
-For a new identity, describe the audience, the decision and the real content. EL starts the page from a stage: the subject drawn large on its own color, the control beside its effect and every fact in the first view. For a redesign, name the surface that can change and what must stay familiar.
+For a new identity, describe the audience, the decision and the real content. EL chooses an archetype from the subject (interactive stage, editorial sequence, live tool or catalogue) rather than one fixed template. Shared design systems stay neutral and rebrandable. Disruptive refactors separate internal rewrites from public API cutovers, browser-floor raises and visual-identity changes.
 
 ### Scripts
 
@@ -50,7 +50,7 @@ The agent runs these when the contract asks for them. They only read the project
 | --- | --- | --- |
 | `sh el/scripts/probe.sh <project-dir>` | Which stack is this, which instructions apply and how is it checked? | POSIX shell |
 | `sh el/scripts/scan.sh <project-dir> [base]` | Where does this diff repeat a definition or a sentence, lower a check, hide an error or keep an old path? | Git |
-| `node el/scripts/look.mjs <file-or-url> [out-dir]` | What does the page look like on a phone and a laptop, what is measurably wrong and which template signs does it carry? It writes the images to a temporary folder unless you name one. | Node 22 and a Chromium-family browser |
+| `node el/scripts/look.mjs [--system] <file-or-url> [out-dir]` | What does the page look like on a phone and a laptop, what is measurably wrong (including 3:1 control boundaries and gradient/image contrast checks) and which template signs does it carry? Pass `--system` inside an existing design system or tool to omit marketing-template prompts. | Node 22 and a Chromium-family browser |
 
 A lead from `scan.sh` or a template sign from `look.mjs` is a question to answer, not a verdict. For a page behind a sign-in, set `EL_COOKIE="name=value"`; for a browser in an unusual place, set `EL_BROWSER`.
 
