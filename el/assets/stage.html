@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><!-- the language of the page -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Name the thing</title>
+<style>
+/* direction: interactive stage, subject motif, palette source, typography */
+:root { --canvas: oklch(0.8 0.12 85); --ink: oklch(0.2 0.03 85) } /* replace both with the subject's own color */
+body { margin: 0 }
+.stage { min-height: 100svh; display: grid; gap: 20px 40px; padding: clamp(16px, 4vmin, 40px); background: var(--canvas); color: var(--ink); grid: "title" auto "control" auto "drawing" minmax(280px, 1fr) "facts" auto / minmax(0, 1fr) }
+.stage h1 { margin: 0; font-size: clamp(2.25rem, 11vmin, 6.5rem); line-height: 1; text-wrap: balance; overflow-wrap: break-word }
+.stage header { grid-area: title; display: grid; gap: 12px } .stage header p { margin: 0 }
+.control { grid-area: control }
+.facts { grid-area: facts; align-self: end; width: 100%; table-layout: fixed; border-collapse: collapse; overflow-wrap: break-word }
+.drawing { grid-area: drawing; position: relative; min-width: 0; margin: 0 }
+@media (min-width: 800px) {
+	.stage { grid: "title drawing" auto "control drawing" auto "facts drawing" 1fr / minmax(0, 2fr) minmax(0, 3fr) }
+	.wide { grid: "title control" auto "drawing drawing" minmax(0, 1fr) "facts facts" auto / minmax(0, 1fr) auto }
+}
+</style>
+<main class="stage"><!-- add "wide" when the subject is wider than tall -->
+	<header><p>Who speaks</p><h1>Name the thing</h1></header>
+	<div class="control"><!-- the control, then its state --></div>
+	<figure class="drawing"><!-- marks in % of this area, reaching its edges; on a phone, turn the axis --></figure>
+	<table class="facts"><!-- a column per side, a row per fact --></table>
+</main>

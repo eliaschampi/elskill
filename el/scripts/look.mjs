@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // el look: opens a page in an installed Chromium browser and shows what people get.
 // Usage: node look.mjs [--system] <file.html | url> [out-dir]
-// Pass --system (or EL_SYSTEM=1) inside an existing design system or tool to hide template-pattern prompts.
+// Pass --system (or EL_SYSTEM=1) inside an existing design system or tool to hide layout prompts such as equal cards and pills.
 // Needs Node 22 and Chrome, Chromium, Brave or Edge (or EL_BROWSER). Uses an empty temporary profile, never yours.
 // EL_COOKIE="name=value; other=value" opens a page behind a sign-in with a development session.
 // Writes PNGs at 390 and 1280 px, plus the dark theme when the page has one, and lists what it measured.
@@ -106,7 +106,7 @@ function connect(browser, profile) {
 }
 
 // Runs in the page. SVG elements lack innerText.
-function measure(theme = 'light') {
+function measure() {
 	const CONTROL = 'button, a, input, select, textarea, label, [role=button]'
 	const styleOf = (element) => getComputedStyle(element)
 	const px = (value) => Number.parseFloat(value) || 0
@@ -151,7 +151,11 @@ function measure(theme = 'light') {
 		const [high, low] = [luminance(one), luminance(two)].sort((a, b) => b - a)
 		return (high + 0.05) / (low + 0.05)
 	}
-	const base = theme === 'dark' ? [0, 0, 0, 1] : [255, 255, 255, 1]
+	// What the browser paints behind the page follows color-scheme on the root, not the preference of the person.
+	const sheet = document.documentElement.appendChild(document.createElement('i'))
+	sheet.style.backgroundColor = 'Canvas'
+	const base = rgba(styleOf(sheet).backgroundColor)
+	sheet.remove()
 	const paintedGround = (element) => {
 		let ground = [0, 0, 0, 0]
 		for (let node = element; node; node = node.parentElement) {
@@ -197,13 +201,22 @@ function measure(theme = 'light') {
 		const unverifiable = textRatios.filter(([, value]) => value === null).map(([element]) => element)
 		if (unverifiable.length) verify.push(counted('text over gradient or image', unverifiable))
 		const fields = [...document.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]), select, textarea')].filter((element) => seen(element) && !element.disabled && box(element).width >= 24 && box(element).height >= 16)
+		const lined = (style, side) => px(style[`border${side}Width`]) > 0 && style[`border${side}Style`] !== 'none' && rgba(style[`border${side}Color`])[3] > 0
+		const draws = (style) => style.backgroundImage !== 'none' || style.boxShadow !== 'none' || rgba(style.backgroundColor)[3] > 0 || ['Top', 'Right', 'Bottom', 'Left'].some((side) => lined(style, side))
+		/** Many kits draw the field on a wrapper as tall as the control. */
+		const shell = (field) => {
+			let node = field
+			while (!draws(styleOf(node)) && node.parentElement && box(node.parentElement).height <= box(field).height + 24) node = node.parentElement
+			return draws(styleOf(node)) ? node : field
+		}
 		const boundaryContrast = (field) => {
-			const style = styleOf(field)
-			const parentGround = paintedGround(field.parentElement)
-			if (parentGround === null || style.backgroundImage !== 'none') return null
+			const owner = shell(field)
+			const style = styleOf(owner)
+			const parentGround = paintedGround(owner.parentElement)
+			if (parentGround === null || style.backgroundImage !== 'none' || style.boxShadow !== 'none') return null
 			let best = ratio(over(rgba(style.backgroundColor), parentGround), parentGround)
 			for (const side of ['Top', 'Right', 'Bottom', 'Left']) {
-				if (px(style[`border${side}Width`]) > 0 && style[`border${side}Style`] !== 'none') {
+				if (lined(style, side)) {
 					best = Math.max(best, ratio(over(rgba(style[`border${side}Color`]), parentGround), parentGround))
 				}
 			}
@@ -251,6 +264,7 @@ function measure(theme = 'light') {
 	/** Each sign is fine when the subject explains it, and a habit when nothing does. */
 	function signs() {
 		const found = []
+		const habits = [] // of color: an existing system can carry them too
 		const report = (kind, elements, least = 1) => elements.length >= least && found.push(counted(kind, elements))
 		const boxed = (element) => {
 			const style = styleOf(element)
@@ -266,9 +280,9 @@ function measure(theme = 'light') {
 		const total = colors.reduce((sum, { weight }) => sum + weight, 0)
 		const share = (matches) => colors.filter(matches).reduce((sum, { weight }) => sum + weight, 0) / (total || 1)
 		const near = (one, two) => Math.abs(((one - two + 540) % 360) - 180) < 20
-		if (canvas.lightness > 0.92 && canvas.chroma > 0.004 && canvas.chroma < 0.06 && canvas.hue > 50 && canvas.hue < 115 && share(({ hue }) => hue > 20 && hue < 80) > 0.6) found.push('cream canvas with a terracotta or brown accent')
-		if (canvas.lightness < 0.25 && colors.some(({ hue }) => share((other) => near(other.hue, hue)) > 0.9)) found.push('near-black canvas with one bright accent')
-		if (all.some((element) => /gradient/.test(styleOf(element).backgroundImage) && (styleOf(element).backgroundImage.match(/(rgba?|oklch|color)\([^)]*\)/g) ?? []).some((color) => oklch(rgba(color)).chroma > 0.1 && near(oklch(rgba(color)).hue, 295)))) found.push('violet gradient')
+		if (canvas.lightness > 0.92 && canvas.chroma > 0.004 && canvas.chroma < 0.06 && canvas.hue > 50 && canvas.hue < 115 && share(({ hue }) => hue > 20 && hue < 80) > 0.6) habits.push('cream canvas with a terracotta or brown accent')
+		if (canvas.lightness < 0.25 && colors.some(({ hue }) => share((other) => near(other.hue, hue)) > 0.9)) habits.push('near-black canvas with one bright accent')
+		if (all.some((element) => /gradient/.test(styleOf(element).backgroundImage) && (styleOf(element).backgroundImage.match(/(rgba?|oklch|color)\([^)]*\)/g) ?? []).some((color) => oklch(rgba(color)).chroma > 0.1 && near(oklch(rgba(color)).hue, 295)))) habits.push('violet gradient')
 
 		report('gradient text', all.filter((element) => styleOf(element).backgroundClip === 'text'))
 		report('emoji as icons', written.filter((element) => /^\p{RGI_Emoji}+$/v.test(textOf(element))))
@@ -297,7 +311,7 @@ function measure(theme = 'light') {
 			return depth
 		}
 		report('boxes inside boxes inside boxes', all.filter((element) => !element.closest(CONTROL) && box(element).height > 40 && boxed(element) && nested(element) >= 3))
-		return found
+		return { habits, layout: found }
 	}
 
 	function largest() {
@@ -363,7 +377,7 @@ try {
 		const { errorText } = await tell('Page.navigate', { url: address })
 		if (errorText) throw new Error(`cannot open ${address}: ${errorText}`)
 		await ready
-		await evaluate(`document.fonts.ready.then(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))).then(() => {
+		await evaluate(`document.fonts.ready.then(() => new Promise((done) => setTimeout(done, 600))).then(() => {
 			const finite = document.getAnimations().filter((a) => {
 				const timing = a.effect?.getComputedTiming?.()
 				return timing && Number.isFinite(timing.duration) && timing.iterations !== Infinity
@@ -381,8 +395,8 @@ try {
 
 	const problems = new Map()
 	const verify = new Map()
-	const inspect = async (label, theme) => {
-		const result = await evaluate(`(${measure})(${JSON.stringify(theme)})`)
+	const inspect = async (label) => {
+		const result = await evaluate(`(${measure})()`)
 		for (const problem of result.problems) problems.set(problem, [...(problems.get(problem) ?? []), label])
 		for (const item of result.verify) verify.set(item, [...(verify.get(item) ?? []), label])
 		return result
@@ -390,20 +404,20 @@ try {
 	let result
 	for (const view of VIEWS) {
 		await open(view, 'light')
-		result = await inspect(view.width, 'light')
+		result = await inspect(view.width)
 		if (view.width !== 768) await save(`page-${view.width}.png`, view.width)
 	}
 	const day = await paint()
 	await open(VIEWS.at(-1), 'dark')
 	if ((await paint()) !== day) {
-		await inspect('dark', 'dark')
+		await inspect('dark')
 		await save('page-1280-dark.png', 1280)
 	}
 
 	const list = (title, lines) => lines.length && console.log(`\n${title}\n${lines.map((line) => `- ${line}`).join('\n')}`)
 	list('Fix:', [...failures, ...[...problems].map(([problem, views]) => `${problem} [${views.join(', ')}]`)])
 	list('Verify contrast manually:', [...verify].map(([item, views]) => `${item} [${views.join(', ')}]`))
-	if (!systemMode) list('Review patterns against the task and existing system:', result.signs)
+	list('Review patterns against the task and existing system:', [...result.signs.habits, ...(systemMode ? [] : result.signs.layout)])
 	console.log(`\nLargest text: ${result.largest}\n\n${QUESTIONS}`)
 	finish(0)
 } catch (error) {

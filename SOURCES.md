@@ -8,7 +8,9 @@ EL's guidance is written independently. The sources below inform specific decisi
 
 - **Multi-archetype direction.** `design-direction.md` demotes the interactive stage from a mandatory boilerplate (overfitted to A/B comparison briefs) to one archetype among four, restores typography and palette freedom without dogma, and distinguishes existing tools, shared rebrandable design systems and new public identities.
 - **Safe disruptive cutovers.** `SKILL.md` (`A18`), `architecture.md` (`A5`, `A12`), `code.md` and `web-platform.md` separate internal rewrites, public API breaks, browser-floor raises (`A2`) and visual-identity changes (`D2`, `D4`). Symbols with no local caller in a published library are not treated as dead code, and progressive enhancement replaces unguarded new-API assumptions.
-- **Hardened scripts and budget gate.** `look.mjs` reports gradient/image contrast for manual verification instead of skipping it, measures WCAG 1.4.11 control boundaries (3:1), composites dark mode over dark, settles deterministically, clears its shutdown timer and adds `--system`. `scan.sh` exempts `package.json` subpath entrypoints, multiline CSS custom properties and valid ARIA widget roles, and announces cap truncation. `compare_guides.py` checks package budgets instead of blocking any 1-token growth.
+- **Hardened scripts and budget gate.** `look.mjs` reports gradient/image contrast for manual verification instead of skipping it, measures WCAG 1.4.11 control boundaries (3:1), composites over the canvas the page really paints, waits for finite animations, clears its shutdown timer and adds `--system`. `scan.sh` exempts `package.json` subpath entrypoints, multiline CSS custom properties and valid ARIA widget roles, and announces cap truncation. `compare_guides.py` runs the package lint, the one owner of the budgets, instead of blocking any 1-token growth.
+
+No trial has compared 0.10.0 with 0.9.0 or 0.8.0 yet.
 
 ## What informed 0.9.0
 

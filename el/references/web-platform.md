@@ -37,10 +37,10 @@ Support as of December 2026. *Wide* works across modern targets without fallback
 | Styled `<select>`, `if()`, `interpolate-size`, masonry lanes, `corner-shape` | | Partial |
 
 ```css
-/* Progressive upgrade: baseline placement works before anchor positioning. */
+/* The trigger sets anchor-name: --trigger. With several menus, limit it with anchor-scope on their common parent. */
 .menu { position: fixed; inset: auto var(--edge) var(--edge); }
 @supports (position-area: block-end) {
-	.menu { inset: auto; position-anchor: --trigger; position-area: block-end span-inline-end; }
+	.menu { inset: auto; position-anchor: --trigger; position-area: block-end span-inline-end; position-try-fallbacks: flip-block; }
 }
 ```
 

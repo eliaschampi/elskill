@@ -73,7 +73,7 @@ These stopped being separate rules in 0.8.0. Their numbers are not used again.
 | `D28` | [Svelte](el/references/svelte.md): one transport per resource |
 | `D30` | [Web platform, Speed](el/references/web-platform.md#speed) |
 | `D31` | [Design direction](el/references/design-direction.md) |
-| `D33` | [Web platform, Motion](el/references/web-platform.md#motion) |
+| `D33` | [Web platform, Motion](el/references/web-platform.md#motion); spacing, radius and elevation in D2 |
 | `D35` | A18 |
 | `D36` | D3 |
 | `D47` | A24 |

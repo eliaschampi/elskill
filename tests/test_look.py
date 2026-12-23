@@ -153,11 +153,13 @@ class LookTests(unittest.TestCase):
         self.assertIn("page-1280-dark.png", self.images())
         self.assertRegex(output, r"too little contrast.*\[dark\]")
 
-    def test_system_mode_hides_pattern_prompts_but_keeps_defects(self):
+    def test_system_mode_hides_layout_prompts_but_keeps_defects_and_color_habits(self):
         output = self.look(self.page(DEFECTS), "--system")
         self.assertIn("Fix:", output)
         self.assertIn("text with too little contrast", output)
-        self.assertNotIn("Review patterns against the task and existing system:", output)
+        self.assertIn("cream canvas with a terracotta or brown accent", output)
+        self.assertNotIn("equal cards in a row", output)
+        self.assertNotIn("pill labels", output)
 
     def test_gradient_contrast_is_flagged_for_manual_check(self):
         btn = '<button style="color:#fff;background:linear-gradient(#f0f,#0ff)">Go</button>'
@@ -174,10 +176,19 @@ class LookTests(unittest.TestCase):
         clear = '<input aria-label="Email" style="min-height:40px;background:#fff;border:1px solid #767676">'
         self.assertNotIn("Fix:", self.look(self.page(SOUND + clear)))
 
+    def test_control_boundary_can_be_drawn_by_a_wrapper(self):
+        field = '<div style="display:flex;border:1px solid {};background:#fff"><input aria-label="Email" style="flex:1;min-height:40px;border:0;background:transparent"></div>'
+        self.assertNotIn("control boundary", self.look(self.page(SOUND + field.format("#767676"))))
+        self.assertIn("control boundary with too little contrast", self.look(self.page(SOUND + field.format("#e5e5e5"))))
+
     def test_dark_mode_translucent_text_composes_over_dark(self):
-        dark = "<style>@media (prefers-color-scheme: dark) { body { background: rgba(255,255,255,0.06); color: #555 } }</style>"
+        dark = "<style>:root { color-scheme: light dark } @media (prefers-color-scheme: dark) { body { background: rgba(255,255,255,0.06); color: #555 } }</style>"
         output = self.look(self.page(SOUND + dark))
         self.assertRegex(output, r"too little contrast.*\[dark\]")
+
+    def test_dark_preference_without_a_dark_canvas_composes_over_white(self):
+        page = SOUND.replace("background: #fff; ", "") + "<style>@media (prefers-color-scheme: dark) { body { background: rgba(255,255,255,0.06); color: #555 } }</style>"
+        self.assertNotIn("Fix:", self.look(self.page(page)))
 
     def test_opens_a_page_behind_a_session(self):
         class Handler(http.server.BaseHTTPRequestHandler):
