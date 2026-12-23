@@ -4,7 +4,7 @@ description: Build, refactor, migrate, debug or review libraries, services, CLIs
 allowed-tools: Bash(${CLAUDE_SKILL_DIR}/scripts/probe.sh) Bash(${CLAUDE_SKILL_DIR}/scripts/probe.sh *)
 license: MIT
 metadata:
-  version: "0.10.0"
+  version: "0.10.1"
 ---
 
 # EL engineering contract

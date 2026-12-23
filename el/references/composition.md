@@ -55,8 +55,9 @@ Lanes need no library:
 - Give the deciding element the strongest position, size or contrast. Comparable peers get comparable space. Hide the headings and the relationship should still read.
 - In tools keep familiar controls and navigation. Give the content one signature drawn from the subject.
 - On public pages put the promise and action first. Answer remaining questions in order with evidence, varying scale. Stop when the task is complete.
+- Derive counts, scales and repeated marks from the data owner (A3). Test extra rows, new categories and doubled maxima where relevant.
 - Start narrow. Keep cause and effect together within reach. Reorient the composition as space changes. Keep essential details in view and let text wrap.
 
 ## Let someone read it cold
 
-You know too much about your own screen. For a public page or a main screen, give the images and nothing else to a fresh agent. Otherwise answer from the images before you reread the brief. `look.mjs` prints the questions. Compare the answers with your sentence: a wrong one is a defect of the page, never of the reader. Fix the largest and ask a new reader.
+Give a fresh agent only images of public pages or main screens. Otherwise read the images before revisiting the brief. Use the questions from `look.mjs`. Mismatches with your opening sentence are page defects. Fix the largest and ask a new reader.

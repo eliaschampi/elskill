@@ -2,6 +2,12 @@
 
 EL's guidance is written independently. The sources below inform specific decisions and provide technical references. Their code and assets are outside this package. Repository links identify the revisions consulted where available.
 
+## What informed 0.10.1
+
+The scene, category defaults and visual signature prompts revisit “Derive the world” (0.7.0) and “Derive the look” (0.8.0). They apply across the archetypes introduced in 0.10.0.
+
+A blind review of 24 pages across ten briefs suggested testing data growth. For example, a class list used a fixed six-by-two grid for twelve pupils. The review compared earlier versions only. It cannot establish whether these changes improve results.
+
 ## What informed 0.10.0
 
 0.10.0 resolves contradictions between 0.8.0 and 0.9.0 without reverting their structural gains:
@@ -10,7 +16,7 @@ EL's guidance is written independently. The sources below inform specific decisi
 - **Safe disruptive cutovers.** `SKILL.md` (`A18`), `architecture.md` (`A5`, `A12`), `code.md` and `web-platform.md` separate internal rewrites, public API breaks, browser-floor raises (`A2`) and visual-identity changes (`D2`, `D4`). Symbols with no local caller in a published library are not treated as dead code, and progressive enhancement replaces unguarded new-API assumptions.
 - **Hardened scripts and budget gate.** `look.mjs` reports gradient/image contrast for manual verification instead of skipping it, measures WCAG 1.4.11 control boundaries (3:1), composites over the canvas the page really paints, waits for finite animations, clears its shutdown timer and adds `--system`. `scan.sh` exempts `package.json` subpath entrypoints, multiline CSS custom properties and valid ARIA widget roles, and announces cap truncation. `compare_guides.py` runs the package lint, the one owner of the budgets, instead of blocking any 1-token growth.
 
-No trial has compared 0.10.0 with 0.9.0 or 0.8.0 yet.
+At release, 0.10.0 had not been compared with 0.9.0 or 0.8.0.
 
 ## What informed 0.9.0
 
