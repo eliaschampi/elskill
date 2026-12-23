@@ -137,6 +137,20 @@ class ScanTests(unittest.TestCase):
         self.assertNotIn("formatDrive", output)
         self.assertIn("neverUsed has no reader outside its file", output)
 
+    def test_package_wildcards_match_only_the_target_path(self):
+        self.write({
+            "package.json": '{"exports":{"./*":{"import":"./dist/ui/*.view.js"}}}',
+            "src/lib/ui/forms/input.view.ts": "export function inputView() {}\n",
+            "src/lib/ui/inputXview.ts": "export function internalView() {}\n",
+            "src/lib/other/input.view.ts": "export function privateView() {}\n",
+        })
+        output = self.scan()
+        self.assertNotIn("inputView", output)
+        self.assertIn("internalView has no reader", output)
+        self.assertIn("privateView has no reader", output)
+        self.write({"package.json": '{"exports":{"./*":"./dist/*.js"}}'})
+        self.assertNotIn("A18 unread export", self.scan())
+
     def test_multiline_css_custom_property_is_not_flagged_as_literal_color(self):
         self.write({"src/tokens.css": ":root {\n\t--ren-color-white:\n\t\trgb(255, 255, 255);\n}\n"})
         self.assertIn("no leads", self.scan())

@@ -176,6 +176,20 @@ class LookTests(unittest.TestCase):
         clear = '<input aria-label="Email" style="min-height:40px;background:#fff;border:1px solid #767676">'
         self.assertNotIn("Fix:", self.look(self.page(SOUND + clear)))
 
+    def test_control_boundary_composes_field_and_parent_opacity(self):
+        field = '<div style="opacity:0.5"><input aria-label="Email" style="height:40px;background:white;border:2px solid black;opacity:0.3"></div>'
+        output = self.look(self.page(SOUND + field))
+        self.assertIn('control boundary with too little contrast: input "Email", 1.4:1', output)
+
+    def test_outline_identifies_a_field_and_shadows_need_review(self):
+        fields = """<style>input { height:40px; border:none; background:white }</style>
+        <input aria-label="Name" style="outline:2px solid black">
+        <input aria-label="Email" style="box-shadow:0 0 0 1px #eee">"""
+        output = self.look(self.page(SOUND + fields), "--system")
+        self.assertNotIn("Fix:", output)
+        self.assertIn("Verify contrast manually:", output)
+        self.assertIn('control boundary: input "Email"', output)
+
     def test_control_boundary_can_be_drawn_by_a_wrapper(self):
         field = '<div style="display:flex;border:1px solid {};background:#fff"><input aria-label="Email" style="flex:1;min-height:40px;border:0;background:transparent"></div>'
         self.assertNotIn("control boundary", self.look(self.page(SOUND + field.format("#767676"))))

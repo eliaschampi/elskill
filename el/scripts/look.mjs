@@ -156,28 +156,19 @@ function measure() {
 	sheet.style.backgroundColor = 'Canvas'
 	const base = rgba(styleOf(sheet).backgroundColor)
 	sheet.remove()
-	const paintedGround = (element) => {
-		let ground = [0, 0, 0, 0]
+	const clear = [0, 0, 0, 0]
+	const fade = ([r, g, b, alpha], opacity) => [r, g, b, alpha * opacity]
+	/** Composite each sample through the same ancestor layers. An exposed image needs human review. */
+	const composite = (element, samples) => {
 		for (let node = element; node; node = node.parentElement) {
 			const { backgroundImage, backgroundColor, opacity } = styleOf(node)
-			if (backgroundImage !== 'none' && ground[3] < 1) return null
-			ground = over(ground, rgba(backgroundColor)).map((value, index) => (index === 3 ? value * opacity : value))
+			if (backgroundImage !== 'none' && samples.some((color) => color[3] < 1)) return null
+			const background = rgba(backgroundColor)
+			samples = samples.map((color) => fade(over(color, background), opacity))
 		}
-		return over(ground, base)
+		return samples.map((color) => over(color, base))
 	}
-	/** The text color and the color behind it, faded by the opacity of every container. Null when an image or gradient makes them unknowable. */
-	const painted = (element) => {
-		let text = rgba(styleOf(element).color)
-		let ground = [0, 0, 0, 0]
-		for (let node = element; node; node = node.parentElement) {
-			const { backgroundImage, backgroundColor, opacity } = styleOf(node)
-			if (backgroundImage !== 'none' && ground[3] < 1) return null
-			const fade = (color) => over(color, rgba(backgroundColor)).map((value, index) => (index === 3 ? value * opacity : value))
-			text = fade(text)
-			ground = fade(ground)
-		}
-		return [text, ground].map((color) => over(color, base))
-	}
+	const painted = (element) => composite(element, [rgba(styleOf(element).color), clear])
 
 	const all = [...document.body.querySelectorAll('*')].filter(seen)
 	const written = all.filter((element) => !element.closest('script, style, noscript, [aria-hidden=true], :disabled') && [...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.data.trim()))
@@ -196,13 +187,23 @@ function measure() {
 			return pair ? ratio(pair[0], pair[1]) : null
 		}
 		const enough = ({ fontSize, fontWeight }) => (px(fontSize) >= 24 || (px(fontSize) >= 18.66 && Number(fontWeight) >= 700) ? 3 : 4.5)
-		const textRatios = written.map((element) => [element, contrast(element)])
-		report('text with too little contrast', textRatios.filter(([element, value]) => value !== null && value < enough(styleOf(element))).map(([element]) => element), (element) => `, ${contrast(element).toFixed(1)}:1`)
-		const unverifiable = textRatios.filter(([, value]) => value === null).map(([element]) => element)
-		if (unverifiable.length) verify.push(counted('text over gradient or image', unverifiable))
+		const checkContrast = (kind, elements, measureRatio, minimum, manual = kind) => {
+			const uncertain = []
+			const failing = new Map()
+			for (const element of elements) {
+				const value = measureRatio(element)
+				if (value === null) uncertain.push(element)
+				else if (value < minimum(element)) failing.set(element, value)
+			}
+			if (uncertain.length) verify.push(counted(manual, uncertain))
+			report(`${kind} with too little contrast`, [...failing.keys()], (element) => `, ${failing.get(element).toFixed(1)}:1`)
+		}
+		checkContrast('text', written, contrast, (element) => enough(styleOf(element)), 'text over gradient or image')
+
 		const fields = [...document.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]), select, textarea')].filter((element) => seen(element) && !element.disabled && box(element).width >= 24 && box(element).height >= 16)
 		const lined = (style, side) => px(style[`border${side}Width`]) > 0 && style[`border${side}Style`] !== 'none' && rgba(style[`border${side}Color`])[3] > 0
-		const draws = (style) => style.backgroundImage !== 'none' || style.boxShadow !== 'none' || rgba(style.backgroundColor)[3] > 0 || ['Top', 'Right', 'Bottom', 'Left'].some((side) => lined(style, side))
+		const outlined = (style) => px(style.outlineWidth) > 0 && style.outlineStyle !== 'none' && rgba(style.outlineColor)[3] > 0
+		const draws = (style) => outlined(style) || style.backgroundImage !== 'none' || style.boxShadow !== 'none' || rgba(style.backgroundColor)[3] > 0 || ['Top', 'Right', 'Bottom', 'Left'].some((side) => lined(style, side))
 		/** Many kits draw the field on a wrapper as tall as the control. */
 		const shell = (field) => {
 			let node = field
@@ -212,20 +213,22 @@ function measure() {
 		const boundaryContrast = (field) => {
 			const owner = shell(field)
 			const style = styleOf(owner)
-			const parentGround = paintedGround(owner.parentElement)
-			if (parentGround === null || style.backgroundImage !== 'none' || style.boxShadow !== 'none') return null
-			let best = ratio(over(rgba(style.backgroundColor), parentGround), parentGround)
+			if (style.backgroundImage !== 'none' || style.boxShadow !== 'none') return null
+			const fill = rgba(style.backgroundColor)
+			const marks = [fill]
+			const underBorder = style.backgroundClip === 'border-box' ? fill : clear
 			for (const side of ['Top', 'Right', 'Bottom', 'Left']) {
-				if (lined(style, side)) {
-					best = Math.max(best, ratio(over(rgba(style[`border${side}Color`]), parentGround), parentGround))
-				}
+				if (lined(style, side)) marks.push(over(rgba(style[`border${side}Color`]), underBorder))
 			}
-			return best
+			if (outlined(style)) marks.push(rgba(style.outlineColor))
+			// The exterior shares ancestor opacity but is outside the field itself.
+			const samples = composite(owner.parentElement, [clear, ...marks.map((mark) => fade(mark, style.opacity))])
+			if (!samples) return null
+			const [outside, ...inside] = samples
+			return Math.max(...inside.map((color) => ratio(color, outside)))
 		}
-		report('control boundary with too little contrast', fields.filter((field) => {
-			const value = boundaryContrast(field)
-			return value !== null && value < 3
-		}), (field) => `, ${boundaryContrast(field).toFixed(1)}:1`)
+		checkContrast('control boundary', fields, boundaryContrast, () => 3)
+
 		/** Text a container hides in part. Text people can scroll to, or that is hidden on purpose, does not count. */
 		const cut = (element) => [...element.childNodes].filter((node) => node.nodeType === Node.TEXT_NODE && node.data.trim()).some((node) => {
 			const range = document.createRange()

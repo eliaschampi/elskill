@@ -143,10 +143,26 @@ if [ -f package.json ]; then
 	' package.json | sort -u >"$tmp/pkg_entries"
 fi
 awk -F '\t' '
-	FILENAME == ARGV[1] { pkg[$1] = 1; next }
+	# Match the package wildcard across directories. All other characters are literal.
+	function public_entry(stem, i, n) {
+		if (stem in pkg) return 1
+		for (i = 1; i <= patterns; i++) {
+			n = length(stem) - length(suffix[i])
+			if (n > length(prefix[i]) && index(stem, prefix[i]) == 1 && substr(stem, n + 1) == suffix[i]) return 1
+		}
+		return 0
+	}
+	FILENAME == ARGV[1] {
+		star = index($1, "*")
+		if (star) {
+			prefix[++patterns] = substr($1, 1, star - 1)
+			suffix[patterns] = substr($1, star + 1)
+		} else pkg[$1] = 1
+		next
+	}
 	$1 ~ /[.](ts|tsx|js|jsx|mjs)$/ && $1 !~ /(^|\/)(index|\+[a-z.]+|hooks[a-z.]*|[a-z.]+[.]config)[.][a-z]+$/ && match($3, /^export[ \t]+(async[ \t]+)?(function|const|class)[ \t]+[A-Za-z_][A-Za-z0-9_]*/) {
 		stem = $1; sub(/^(src\/lib|src)\//, "", stem); sub(/\.(ts|tsx|js|jsx|mjs)$/, "", stem)
-		if (stem in pkg) next
+		if (public_entry(stem)) next
 		name = substr($3, RSTART, RLENGTH); sub(/.*[ \t]/, "", name); print name "\t" $1 ":" $2
 	}' "$tmp/pkg_entries" "$tmp/source" >"$tmp/exports_all"
 cap "$tmp/exports_all" "$tmp/exports" exports
