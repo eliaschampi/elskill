@@ -42,6 +42,8 @@ When extending a product, point to a similar task. EL follows that interaction t
 
 For a new identity, describe the audience, the decision and the real content. EL chooses an archetype from the subject (interactive stage, editorial sequence, live tool or catalogue) rather than one fixed template. Shared design systems keep their existing identity and remain rebrandable. Only a new system without an identity starts from restrained neutrals. Disruptive refactors separate internal rewrites from public API cutovers, browser-floor raises and visual-identity changes.
 
+In **EL 0.10.2**, [replay a model decision](el/references/code.md#write-tests-that-can-fail) without sending its effects. For [interactive motion](el/references/web-platform.md#who-controls-time), decide whether the gesture sets a frame or selects a destination.
+
 ### Scripts
 
 The agent runs these when the contract asks for them. They only read the project, and you can run them yourself.

@@ -2,6 +2,18 @@
 
 EL's guidance is written independently. The sources below inform specific decisions and provide technical references. Their code and assets are outside this package. Repository links identify the revisions consulted where available.
 
+## What changed in 0.10.2
+
+A scrubbed frame can round up before a real threshold is reached. Check the original input. Restoring the view and requesting reduced motion both need tests at the trigger. One bullet replays a saved model reply through the real parser and policy without sending its effects. The direction guide is the one from 0.10.1.
+
+[Comparison and limits](evals/results/0.10.2.md)
+
+- [Bloodshot’s verification path](https://github.com/anomalyco/bloodshot/blob/455996549d76bd790039b813cb8f54afc1e8392f/ARCHITECTURE.md) separates evaluation on values from host I/O. EL applies that split to a model reply. An offline replay checks the application's decision and proposed effects. Only separate trials can reveal whether the model usually proposes a good answer.
+- [Hallmark’s design process](https://github.com/Nutlope/hallmark/blob/04977e15f3dfd6ee4b74c887dac3eb52665d6c92/skills/hallmark/SKILL.md) varies directions and reviews the opening before extending it. An exercise that reversed the answer and checked the render was drafted from it and dropped, because it showed no consistent benefit. A theme draw or a universal ban on a visual treatment would override local identity.
+- [Oil Motion’s runtime](https://github.com/oil-oil/oil-motion/blob/e89f2344c6f532d3da2c71e66ddf84c801cc1662/references/runtime.md) separates the input, the clock and the asset. EL keeps that distinction for native web features and adds interruption and restoration cases.
+
+The new [scenarios](evals/scenarios.md#cases) are evaluation prompts without scores.
+
 ## What informed 0.10.1
 
 The scene, category defaults and visual signature prompts revisit “Derive the world” (0.7.0) and “Derive the look” (0.8.0). They apply across the archetypes introduced in 0.10.0.

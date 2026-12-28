@@ -83,6 +83,7 @@ export function collect(db: Db, actor: Actor, id: TicketId): Ticket {
 ## Write tests that can fail
 
 - Drive the operation callers use. Work out expected values by hand from the requirement.
+- For model or service decisions, replay sanitized replies through the real parser and policy offline, writes disabled. Check proposed effects and refusals (unknown ID, tie). Try A → B → A in one process to expose leaked state. Recheck authority before live writes.
 - Make an intermittent failure repeat, or bisect from a version that worked. After the fix, rerun the original case and its neighbors.
 - Break the rule once and watch the test fail.
 - Try just below, at and just above each limit, then empty, ties, a repeat, the wrong person, and two at once where order matters.

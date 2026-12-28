@@ -4,7 +4,7 @@ description: Build, refactor, migrate, debug or review libraries, services, CLIs
 allowed-tools: Bash(${CLAUDE_SKILL_DIR}/scripts/probe.sh) Bash(${CLAUDE_SKILL_DIR}/scripts/probe.sh *)
 license: MIT
 metadata:
-  version: "0.10.1"
+  version: "0.10.2"
 ---
 
 # EL engineering contract
@@ -21,11 +21,11 @@ Deliver the smallest complete change. Build what was asked and offer the rest in
 
 ## 2. Open the references
 
-Before writing code, open the rows that match the part at hand (usually 1–3 files). They hold tested shapes, limits and facts memory gets wrong. Open interface rows when reaching UI. Paths start at this folder.
+Before coding, open the rows for this step (usually 1–3 files). They hold tested shapes, limits and facts memory gets wrong. Open interface rows when reaching UI. Paths start here.
 
 | The change touches | Open |
 | --- | --- |
-| Logic, a bug fix, a refactor | [Code](references/code.md) |
+| Logic, model output, bugs, refactors | [Code](references/code.md) |
 | A new app or package, layout, boundaries, dependencies, migrations, performance claims, a review | [Architecture](references/architecture.md) |
 | Server operations, concurrent writes, SQL, schema, jobs, integrations | [Backend](references/backend.md) |
 | Sign-in, sessions, access, uploads, secrets, headers | [Security](references/security.md) |
@@ -35,7 +35,7 @@ Before writing code, open the rows that match the part at hand (usually 1–3 fi
 | A component, form, state or text people see | [Design](references/design.md) |
 | A whole screen or page | Design and [Composition](references/composition.md) |
 | A new identity, public page, redesign or a library's default look | Those two and [Direction](references/design-direction.md) |
-| CSS, motion, fonts, 3D, browser speed | [Web platform](references/web-platform.md) |
+| CSS, motion, scrubbing, fonts, 3D, browser speed | [Web platform](references/web-platform.md) |
 | An interface the app draws itself | [Native](references/native.md) |
 | Reports, exports, charts, dashboards, audit views | [Read models](references/read-models.md) |
 

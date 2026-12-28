@@ -69,6 +69,14 @@ Say what change the motion explains. If there is none, leave it out.
 
 Honor a requested effect. When the choice is open, prototype the lightest technique that shows the relationship. If the person wants to choose, show the differences and wait. The subject reads while still. Scene and fallback share one state that keyboard and touch can change. Make the renderer fail at start, then lose it halfway: the chosen state and the next action must survive. Start near the viewport, draw on change, release on leaving, and simplify when a mid-range phone drops below 50 frames per second.
 
+### Who controls time?
+
+- **Scrub.** Input selects the pose. For N frames use `round(clamp(p, 0, 1) * (N - 1))`. Test thresholds on the input before rounding. Hold the last visible frame before the next shot. Reverse, resize and return to the same position.
+- **Select.** Input chooses a destination. Retarget from the visible pose. Choose C during A → B and ignore B’s late completion. Focus, label and picture must agree.
+- **Play.** Derive picture and labels from media time. Pause and seek together.
+
+Stop midway, reverse and restore a later view. Restore state without firing effects. Reduced motion also suppresses one-shot effects. Guard the trigger itself, including flashes. Keep the end state visible. A scrubbed delivery preview cannot deliver an order. Keyboard, reduced motion and fallback stills share the same landmarks.
+
 ## Speed
 
 Measure on a mid-range phone with a slow network, before and after, and fix the largest cost first. Floor: LCP 2.5 s, INP 200 ms, CLS 0.1.
